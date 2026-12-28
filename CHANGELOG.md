@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-03
+
+### Added
+- Folders and files can be shared with Eva (`eva-client`) from the share menu.
+
 ## [1.9.0] - 2026-08-31
 
 ### Added

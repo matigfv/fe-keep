@@ -28,7 +28,10 @@ import { getFileTypeIcon } from "../utils/getFileTypeIcon";
 const LONG_PRESS_MS = 450;
 const isTouchDevice = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
 
-const SHARE_TARGETS =[{ key: "api-movements", label: "api-movements" }];
+const SHARE_TARGETS =[
+  { key: "api-movements", label: "api-movements" },
+  { key: "eva-client", label: "Eva" },
+];
 
 /**
  * Shared behavior behind both the grid card (FolderContentCard) and the list row
