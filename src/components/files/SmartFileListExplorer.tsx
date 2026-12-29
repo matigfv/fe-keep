@@ -35,7 +35,7 @@ export default function SmartFileListExplorer({ nodes, title, isLoading, onRetry
 
   return (
     <UploadQueueProvider>
-    <Layout style={{ flex: 1, minHeight: 0, background: token.colorBgContainer }}>
+    <Layout style={{ flex: 1, minHeight: 0, minWidth: 0, background: token.colorBgContainer }}>
       {isMobile ? (
         <Drawer
           title={t("files.folders")}

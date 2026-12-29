@@ -24,7 +24,7 @@ export default function FileExplorer({ folderId }: FileExplorerProps) {
   return (
     <UploadQueueProvider>
     <PageDropzone folderId={folderId}>
-      <Layout style={{ flex: 1, minHeight: 0, background: token.colorBgContainer }}>
+      <Layout style={{ flex: 1, minHeight: 0, minWidth: 0, background: token.colorBgContainer }}>
         {isMobile ? (
           <Drawer
             title={t("files.folders")}
