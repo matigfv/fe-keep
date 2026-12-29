@@ -10,3 +10,6 @@ Evidence: tsc and eslint clean, vitest 182/182. Not checked visually.
 
 - [x] T3 Fix critique findings (load errors, touch actions, narrow layout, trash copy, keyboard menu, upload button, locale, polish)
 Evidence: tsc, eslint, vitest 182/182. Not checked visually.
+
+- [x] T4 Fix settings crash on null members (test first) and visual redesign (cards, sidebar, header, mobile)
+Evidence: RED then GREEN on settings test; tsc, eslint, vitest 183/183; checked in browser desktop and 375px.

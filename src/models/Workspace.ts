@@ -7,7 +7,7 @@ export interface WorkspaceMemberDetail {
 }
 
 export interface WorkspaceMetadata {
-  members: string[];
+  members: string[] | null;
   memberDetails: WorkspaceMemberDetail[];
   role: string;
   joinedAt: string;

@@ -175,7 +175,8 @@
     "loadFailed": "No se pudo cargar. Revisá tu conexión.",
     "moreActions": "Más acciones",
     "bulkPurgeConfirmTitle": "¿Eliminar {{count}} elemento(s) permanentemente?",
-    "emptyFolderHintTouch": "Tocá el botón de subir para agregar contenido"
+    "emptyFolderHintTouch": "Tocá el botón de subir para agregar contenido",
+    "homeTitle": "Inicio"
   },
   "common": {
     "loading": "Cargando...",

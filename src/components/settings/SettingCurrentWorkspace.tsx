@@ -69,7 +69,7 @@ export function SettingCurrentWorkspace() {
                 padding: "2px 8px",
               }}
             >
-              {t("workspace.memberCount", { count: currentWorkspace.metadata.members.length })}
+              {t("workspace.memberCount", { count: memberDetails.length })}
             </span>
           </Flex>
           <Text type="secondary" style={{ fontSize: 12 }}>

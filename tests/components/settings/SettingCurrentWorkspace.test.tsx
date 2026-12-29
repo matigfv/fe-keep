@@ -62,6 +62,13 @@ describe("SettingCurrentWorkspace", () => {
     expect(screen.getByText("No hay workspace seleccionado")).toBeInTheDocument();
   });
 
+  it("renderiza aunque el backend mande members en null", () => {
+    const workspace = { ...mockWorkspaces[0], metadata: { ...mockWorkspaces[0].metadata, members: null } };
+    renderWithContext({ currentWorkspace: workspace, workspaces: [workspace], setCurrentWorkspace: vi.fn(), isLoading: false });
+
+    expect(screen.getByText("Familia")).toBeInTheDocument();
+  });
+
   it("muestra el nombre del workspace y los miembros", async () => {
     renderWithContext({
       currentWorkspace: mockWorkspaces[0],

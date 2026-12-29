@@ -41,6 +41,8 @@ interface FolderContentsPanelProps {
   isLoading?: boolean;
   /** Set only when an explicit (smart view) list failed to load. */
   onRetry?: () => void;
+  /** Narrow screens only: opens the folder tree drawer. */
+  onOpenTree?: () => void;
   emptyDescription?: string;
 }
 
@@ -70,6 +72,7 @@ export default function FolderContentsPanel({
   title,
   isLoading,
   onRetry,
+  onOpenTree,
   emptyDescription,
 }: FolderContentsPanelProps) {
   const navigate = useNavigate();
@@ -200,7 +203,7 @@ export default function FolderContentsPanel({
   const retryLoad = isSmartView ? onRetry : isTreeError ? retryTree : undefined;
 
   const breadcrumbItems = [
-    { title: <a onClick={() => goToFolder(ROOT_FOLDER_ID)}>{tree[0]?.name}</a> },
+    { title: <a onClick={() => goToFolder(ROOT_FOLDER_ID)}>{t("files.homeTitle")}</a> },
     ...ancestors.map((node, index) => ({
       title:
         index === ancestors.length - 1 ? (
@@ -213,13 +216,17 @@ export default function FolderContentsPanel({
 
   return (
     <>
-      {isSmartView ? (
-        <Typography.Title level={4} style={{ marginTop: 0, marginBottom: 16 }}>
-          {title}
-        </Typography.Title>
-      ) : (
-        <Breadcrumb items={breadcrumbItems} style={{ marginBottom: 16 }} />
-      )}
+      <div style={{ marginBottom: 16 }}>
+        {!isSmartView && ancestors.length > 0 && <Breadcrumb items={breadcrumbItems} />}
+        <Flex align="center" gap={8}>
+          {onOpenTree && (
+            <Button icon={<FolderOutlined />} aria-label={t("files.folders")} onClick={onOpenTree} />
+          )}
+          <Typography.Title level={3} ellipsis style={{ margin: 0 }}>
+            {isSmartView ? title : (ancestors.at(-1)?.name ?? t("files.homeTitle"))}
+          </Typography.Title>
+        </Flex>
+      </div>
       {selectedNodes.length > 0 && (
         <Flex
           align="center"
@@ -245,7 +252,7 @@ export default function FolderContentsPanel({
           <Button type="text" icon={<CloseOutlined />} onClick={clearSelection} />
         </Flex>
       )}
-      <Flex align="center" justify="space-between" wrap gap={12} style={{ marginBottom: 16 }}>
+      <Flex align="center" justify="space-between" gap={8} style={{ marginBottom: 16 }}>
         <Flex align="center" gap={8}>
           <Segmented
             value={sortField}
@@ -268,8 +275,8 @@ export default function FolderContentsPanel({
             value={viewMode}
             onChange={(value) => setViewMode(value as ViewMode)}
             options={[
-              { label: t("files.gridView"), value: "grid", icon: <AppstoreOutlined /> },
-              { label: t("files.listView"), value: "list", icon: <UnorderedListOutlined /> },
+              { label: isMobile ? undefined : t("files.gridView"), title: t("files.gridView"), value: "grid", icon: <AppstoreOutlined /> },
+              { label: isMobile ? undefined : t("files.listView"), title: t("files.listView"), value: "list", icon: <UnorderedListOutlined /> },
             ]}
           />
         </div>
@@ -290,7 +297,7 @@ export default function FolderContentsPanel({
         menu={{ items: contextMenuItems, onClick: () => setCreatingFolder(true) }}
         trigger={isSmartView ? [] : ["contextMenu"]}
       >
-        <div style={{ flex: 1, minHeight: "60vh" }}>
+        <div style={{ flex: 1, minHeight: "60vh", paddingBottom: isMobile ? 88 : 0 }}>
           {(isSmartView ? isLoading : isTreeLoading) ? (
             <Flex align="center" justify="center" style={{ minHeight: "50vh" }}>
               <Spin />
@@ -319,7 +326,7 @@ export default function FolderContentsPanel({
             <div
               style={{
                 display: "grid",
-                gridTemplateColumns: isMobile ? "repeat(2, minmax(0, 1fr))" : "repeat(auto-fill, 240px)",
+                gridTemplateColumns: isMobile ? "repeat(2, minmax(0, 1fr))" : "repeat(auto-fill, minmax(168px, 200px))",
                 gap: isMobile ? 12 : 16,
               }}
             >

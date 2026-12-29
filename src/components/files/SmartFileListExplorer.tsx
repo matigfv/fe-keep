@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Button, Drawer, Grid, Layout, theme } from "antd";
-import MenuOutlined from "@ant-design/icons/MenuOutlined";
+import { Drawer, Grid, Layout, theme } from "antd";
 import { useTranslation } from "react-i18next";
 import FolderTreeSidebar from "./FolderTreeSidebar";
 import FolderContentsPanel from "./FolderContentsPanel";
@@ -72,12 +71,8 @@ export default function SmartFileListExplorer({ nodes, title, isLoading, onRetry
           minWidth: 0,
         }}
       >
-        {isMobile && (
-          <Button icon={<MenuOutlined />} onClick={() => setTreeOpen(true)} style={{ alignSelf: "flex-start" }}>
-            {t("files.folders")}
-          </Button>
-        )}
         <FolderContentsPanel
+          onOpenTree={isMobile ? () => setTreeOpen(true) : undefined}
           folderId={ROOT_FOLDER_ID}
           nodes={nodes}
           title={title}

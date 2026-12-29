@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Avatar, Card, Checkbox, Dropdown, Tag, Tooltip, theme } from "antd";
+import { Avatar, Card, Checkbox, Dropdown, Tooltip, Typography, theme } from "antd";
 import { useTranslation } from "react-i18next";
 import StarFilled from "@ant-design/icons/StarFilled";
 import StarOutlined from "@ant-design/icons/StarOutlined";
@@ -29,7 +29,7 @@ export default function FolderContentCard({
   selectionActive,
   onToggleSelect,
 }: FolderContentCardProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { token } = theme.useToken();
   const [hovering, setHovering] = useState(false);
   const {
@@ -67,13 +67,14 @@ export default function FolderContentCard({
         onMouseLeave={() => setHovering(false)}
         style={{ position: "relative" }}
       >
+        {(!isTouchDevice || selected || selectionActive) && (
         <div
           style={{
             position: "absolute",
             top: 8,
             left: 8,
             zIndex: 2,
-            opacity: selected || selectionActive || hovering || isTouchDevice ? 1 : 0,
+            opacity: selected || selectionActive || hovering ? 1 : 0,
             transition: "opacity 0.15s ease",
             background: token.colorBgContainer,
             borderRadius: token.borderRadiusSM,
@@ -85,6 +86,7 @@ export default function FolderContentCard({
         >
           <Checkbox checked={selected} />
         </div>
+        )}
         <div
           style={{
             position: "absolute",
@@ -134,6 +136,7 @@ export default function FolderContentCard({
               </span>
             </Tooltip>
           )}
+          {(!isTouchDevice || isFavorite) && (
           <Tooltip title={t(isFavorite ? "files.removeFromFavorites" : "files.addToFavorites")}>
             <span
               role="button"
@@ -143,7 +146,7 @@ export default function FolderContentCard({
                 cursor: "pointer",
                 fontSize: 18,
                 color: isFavorite ? token.colorWarning : token.colorTextTertiary,
-                opacity: isFavorite || selected || selectionActive || hovering || isTouchDevice ? 1 : 0,
+                opacity: isFavorite || selected || selectionActive || hovering ? 1 : 0,
                 transition: "opacity 0.15s ease",
                 background: token.colorBgContainer,
                 borderRadius: token.borderRadiusSM,
@@ -154,6 +157,7 @@ export default function FolderContentCard({
               {isFavorite ? <StarFilled /> : <StarOutlined />}
             </span>
           </Tooltip>
+          )}
           {isTouchDevice && <ItemActionsButton menu={{ items: menuItems, onClick: handleMenuClick }} />}
         </div>
         <Dropdown menu={{ items: menuItems, onClick: handleMenuClick }} trigger={isTouchDevice ? [] : ["contextMenu"]}>
@@ -166,40 +170,40 @@ export default function FolderContentCard({
               userSelect: isTouchDevice ? "none" : undefined,
               WebkitTouchCallout: "none",
               width: "100%",
-              border:
-                dragDepth > 0
-                  ? `2px dashed ${token.colorPrimary}`
-                  : `1px solid ${token.colorPrimary}`,
-              background: dragDepth > 0 ? token.colorPrimaryBg : undefined,
+              border: `1px ${dragDepth > 0 ? "dashed" : "solid"} ${
+                dragDepth > 0 || selected ? token.colorPrimary : token.colorBorderSecondary
+              }`,
+              background: dragDepth > 0 || selected ? token.colorPrimaryBg : undefined,
               transition: "border-color 0.15s ease, background 0.15s ease",
             }}
+            styles={{ body: { padding: 12 } }}
             onClick={handleActivate}
-            cover={
-              <div
-                style={{
-                  height: 160,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: 64,
-                  cursor: "pointer",
-                  color: isFolder ? (folderColor ?? undefined) : undefined,
-                }}
-              >
-                {isFolder ? folderIcon : fileTypeIcon}
-              </div>
-            }
           >
-            <Card.Meta title={node.name} style={{ textAlign: "center" }} />
-            <div style={{ textAlign: "center", marginTop: 8 }}>
-              <Tag
-                icon={isFolder ? folderIcon : fileTypeIcon}
-                color={isFolder ? (folderColor ?? "blue") : "default"}
-                style={{ borderRadius: 16, fontWeight: 600 }}
-              >
-                {isFolder ? t("files.folder") : t("files.fileWithSize", { size: formatFileSize(node.metadata.size ?? 0) })}
-              </Tag>
+            <div
+              style={{
+                height: 72,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: 44,
+                marginTop: 16,
+                color: isFolder ? (folderColor ?? token.colorTextSecondary) : token.colorTextSecondary,
+              }}
+            >
+              {isFolder ? folderIcon : fileTypeIcon}
             </div>
+            <Typography.Text strong ellipsis={{ tooltip: node.name }} style={{ display: "block", marginTop: 8 }}>
+              {node.name}
+            </Typography.Text>
+            <Typography.Text type="secondary" style={{ display: "block", fontSize: 12 }}>
+              {isFolder
+                ? new Date(node.metadata.lastModified).toLocaleDateString(i18n.language, {
+                    year: "numeric",
+                    month: "short",
+                    day: "numeric",
+                  })
+                : formatFileSize(node.metadata.size ?? 0)}
+            </Typography.Text>
           </Card>
         </Dropdown>
       </div>

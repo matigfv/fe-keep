@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { Button, Drawer, Grid, Layout, theme } from "antd";
-import MenuOutlined from "@ant-design/icons/MenuOutlined";
+import { Drawer, Grid, Layout, theme } from "antd";
 import { useTranslation } from "react-i18next";
 import { UploadQueueProvider } from "../../uploads/UploadQueueProvider";
 import FolderTreeSidebar from "./FolderTreeSidebar";
@@ -64,12 +63,8 @@ export default function FileExplorer({ folderId }: FileExplorerProps) {
             minWidth: 0,
           }}
         >
-          {isMobile && (
-            <Button icon={<MenuOutlined />} onClick={() => setTreeOpen(true)} style={{ alignSelf: "flex-start" }}>
-              {t("files.folders")}
-            </Button>
-          )}
-          <FolderContentsPanel folderId={folderId} />
+          <FolderContentsPanel
+          onOpenTree={isMobile ? () => setTreeOpen(true) : undefined} folderId={folderId} />
         </Content>
       </Layout>
       <UploadProgressTray />
