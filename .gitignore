@@ -27,3 +27,6 @@ dist-ssr
 # Claude Code
 .agents
 .claude
+
+# ODD task documents (local only)
+odd/
