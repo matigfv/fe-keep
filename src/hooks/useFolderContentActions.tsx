@@ -1,8 +1,9 @@
 import { useRef, useState, type DragEvent } from "react";
 import axios from "axios";
-import { App as AntdApp, type MenuProps } from "antd";
+import { App as AntdApp, Input, Typography, type MenuProps } from "antd";
 import { useTranslation } from "react-i18next";
 import BgColorsOutlined from "@ant-design/icons/BgColorsOutlined";
+import CalendarOutlined from "@ant-design/icons/CalendarOutlined";
 import DeleteOutlined from "@ant-design/icons/DeleteOutlined";
 import DownloadOutlined from "@ant-design/icons/DownloadOutlined";
 import EditOutlined from "@ant-design/icons/EditOutlined";
@@ -13,6 +14,7 @@ import UsergroupAddOutlined from "@ant-design/icons/UsergroupAddOutlined";
 import { useNavigate } from "@tanstack/react-router";
 import { FileSystemNodeType, type FileSystemNode } from "../models/FileSystemNode";
 import { useDeleteFolder } from "./useDeleteFolder";
+import { useSetExpiration } from "./useExpiry";
 import { useDownloadFile } from "./useDownloadFile";
 import { useMoveNode, MOVE_NODE_DATA_TYPE } from "./useMoveNode";
 import { useUserRoles } from "./useUserRoles";
@@ -51,6 +53,7 @@ export function useFolderContentActions(
   const shareMutation = useShareFile();
   const revokeShareMutation = useRevokeShare();
   const toggleFavoriteMutation = useToggleFavorite();
+  const expirationMutation = useSetExpiration();
   const { moveIfValid } = useMoveNode();
   const [renaming, setRenaming] = useState(false);
   const [previewing, setPreviewing] = useState(false);
@@ -74,6 +77,36 @@ export function useFolderContentActions(
     );
   };
 
+  const handleDownload = () => {
+    downloadMutation.mutate(node.id, {
+      onError: () => message.error(t("files.downloadFailed", { name: node.name })),
+    });
+  };
+
+  const handleExpiry = () => {
+    let expiresOn = node.metadata.expiresOn ?? "";
+    modal.confirm({
+      title: t("files.expiry.modalTitle", { name: node.name }),
+      content: (
+        <>
+          <Input
+            type="date"
+            defaultValue={expiresOn}
+            aria-label={t("files.expiry.menuLabel")}
+            onChange={(event) => (expiresOn = event.target.value)}
+          />
+          <Typography.Text type="secondary">{t("files.expiry.hint")}</Typography.Text>
+        </>
+      ),
+      okText: t("files.expiry.save"),
+      cancelText: t("files.cancel"),
+      onOk: () =>
+        expirationMutation
+          .mutateAsync({ nodeId: node.id, expiresOn: expiresOn || null })
+          .catch(() => void message.error(t("files.expiry.saveFailed"))),
+    });
+  };
+
   const handleDelete = () => {
     modal.confirm({
       title: t("files.deleteConfirmTitle", { name: node.name }),
@@ -93,6 +126,7 @@ export function useFolderContentActions(
     { key: "download", label: t("files.download"), icon: <DownloadOutlined /> },
     { key: "rename", label: t("files.rename"), icon: <EditOutlined /> },
     { key: "activity", label: t("files.activity.menuLabel"), icon: <HistoryOutlined /> },
+    ...(isFolder ? [] : [{ key: "expiry", label: t("files.expiry.menuLabel"), icon: <CalendarOutlined /> }]),
     ...(isFolder ? [{ key: "customize", label: t("files.customize"), icon: <BgColorsOutlined /> }] : []),
     ...(isAdmin
       ? [
@@ -120,11 +154,8 @@ export function useFolderContentActions(
   const handleMenuClick: MenuProps["onClick"] = ({ key, domEvent }) => {
     domEvent.stopPropagation();
     if (key === "preview") setPreviewing(true);
-    if (key === "download") {
-      downloadMutation.mutate(node.id, {
-        onError: () => message.error(t("files.downloadFailed", { name: node.name })),
-      });
-    }
+    if (key === "download") handleDownload();
+    if (key === "expiry") handleExpiry();
     if (key === "rename") setRenaming(true);
     if (key === "activity") setViewingActivity(true);
     if (key === "customize") setCustomizing(true);
@@ -227,6 +258,7 @@ export function useFolderContentActions(
     fileTypeIcon,
     menuItems,
     handleMenuClick,
+    handleDownload,
     handleActivate,
     dragDepth,
     dragHandlers,

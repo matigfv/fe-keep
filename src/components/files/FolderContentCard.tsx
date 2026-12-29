@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import StarFilled from "@ant-design/icons/StarFilled";
 import StarOutlined from "@ant-design/icons/StarOutlined";
 import UsergroupAddOutlined from "@ant-design/icons/UsergroupAddOutlined";
+import { getExpiry } from "../../utils/expiry";
 import { formatFileSize } from "../../utils/formatFileSize";
 import { shareAbbreviation } from "../../utils/shareAbbreviation";
 import { getFolderIcon } from "../../utils/folderCustomization";
@@ -59,6 +60,7 @@ export default function FolderContentCard({
   const folderIcon = getFolderIcon(node.metadata.folderIcon);
   const folderColor = node.metadata.folderColor;
   const thumbnail = useThumbnail(node);
+  const expiry = getExpiry(node.metadata.expiresOn, i18n.language);
 
   return (
     <>
@@ -230,6 +232,11 @@ export default function FolderContentCard({
                   })
                 : formatFileSize(node.metadata.size ?? 0)}
             </Typography.Text>
+            {expiry && (
+              <Typography.Text type={expiry.expired ? "danger" : "warning"} style={{ display: "block", fontSize: 12 }}>
+                {t(expiry.key, { date: expiry.date })}
+              </Typography.Text>
+            )}
           </Card>
         </Dropdown>
       </div>

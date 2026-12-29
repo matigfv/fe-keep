@@ -20,6 +20,8 @@ export interface FileSystemNodeMetadata {
   /** Con cuántas personas (no apps) está compartido este nodo ahora mismo — solo una señal para
    * la UI del dueño, el listado completo de a quién se lo compartió se pide aparte. */
   sharedWithUserCount: number;
+  /** `YYYY-MM-DD`, files only. */
+  expiresOn?: string | null;
 }
 
 export interface FileSystemNode {

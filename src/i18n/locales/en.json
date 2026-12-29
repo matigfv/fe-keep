@@ -180,6 +180,16 @@
     "back": "Back",
     "recent": {
       "title": "Recently opened"
+    },
+    "expiry": {
+      "menuLabel": "Expiry date",
+      "modalTitle": "Expiry date of {{name}}",
+      "hint": "Leave it empty to remove the date.",
+      "saveFailed": "Could not save the expiry date",
+      "homeTitle": "Expiring soon",
+      "expiresOn": "Expires on {{date}}",
+      "expired": "Expired on {{date}}",
+      "save": "Save"
     }
   },
   "common": {

@@ -30,6 +30,12 @@ export const getFavorites = (workspaceId: number) =>
 export const getRecentFiles = (workspaceId: number, limit?: number) =>
   api.get<FileSystemNode[]>("folders/recent", { params: { workspaceId, limit } }).then((r) => r.data);
 
+export const getExpiringFiles = (workspaceId: number) =>
+  api.get<FileSystemNode[]>("folders/expiring", { params: { workspaceId } }).then((r) => r.data);
+
+export const setExpiration = (nodeId: string, expiresOn: string | null) =>
+  api.patch<FileSystemNode>(`folders/${nodeId}/expiration`, { expiresOn }).then((r) => r.data);
+
 export const getTrash = (workspaceId: number) =>
   api.get<FileSystemNode[]>("folders/trash", { params: { workspaceId } }).then((r) => r.data);
 
