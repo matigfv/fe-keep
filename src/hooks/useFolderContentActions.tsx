@@ -20,16 +20,18 @@ import { useMoveNode, MOVE_NODE_DATA_TYPE } from "./useMoveNode";
 import { useUserRoles } from "./useUserRoles";
 import { useShareFile } from "./useShareFile";
 import { useRevokeShare } from "./useRevokeShare";
+import { useConnections, useShareWithConnection, useUnshareFromConnection } from "./useConnections";
+import type { ConnectionPermission } from "../api/connectionsApi";
 import { useToggleFavorite } from "./useFavorites";
 import { SharePermission } from "../models/FileShare";
 import { isPreviewableContentType } from "../utils/filePreview";
 import { isTouchDevice } from "../utils/isTouchDevice";
 import { getFileTypeIcon } from "../utils/getFileTypeIcon";
 
-// "api-movements", con "s" — tiene que coincidir exacto con el nombre real de la app (así se
-// llama en Keycloak/AppFileShare), si no el share nunca matchea del lado de api-keep.
 const LONG_PRESS_MS = 450;
 
+// "api-movements", con "s" — tiene que coincidir exacto con el nombre real de la app (así se
+// llama en Keycloak/AppFileShare), si no el share nunca matchea del lado de api-keep.
 const SHARE_TARGETS =[
   { key: "api-movements", label: "api-movements" },
   { key: "eva-client", label: "Eva" },
@@ -52,6 +54,9 @@ export function useFolderContentActions(
   const downloadMutation = useDownloadFile();
   const shareMutation = useShareFile();
   const revokeShareMutation = useRevokeShare();
+  const { data: connections = [] } = useConnections();
+  const connectMutation = useShareWithConnection();
+  const disconnectMutation = useUnshareFromConnection();
   const toggleFavoriteMutation = useToggleFavorite();
   const expirationMutation = useSetExpiration();
   const { moveIfValid } = useMoveNode();
@@ -121,6 +126,22 @@ export function useFolderContentActions(
     });
   };
 
+  // Connections (API keys) only take folders; what they already see is listed with a "stop sharing".
+  const connectionItems = isFolder
+    ? connections.map((connection) =>
+        connection.folders.some((folder) => String(folder.folderId) === node.id)
+          ? { key: `disconnect:${connection.id}`, label: t("files.unshareWith", { apiName: connection.name }) }
+          : {
+              key: `connection:${connection.id}`,
+              label: connection.name,
+              children: (["READ", "READ_WRITE"] as const).map((permission) => ({
+                key: `connect:${connection.id}:${permission}`,
+                label: t(`connections.permission.${permission}`),
+              })),
+            },
+      )
+    : [];
+
   const menuItems: MenuProps["items"] = [
     ...(previewable ? [{ key: "preview", label: t("files.preview"), icon: <EyeOutlined /> }] : []),
     { key: "download", label: t("files.download"), icon: <DownloadOutlined /> },
@@ -134,12 +155,12 @@ export function useFolderContentActions(
             key: "share",
             label: t("files.shareWith"),
             icon: <ShareAltOutlined />,
-            children: SHARE_TARGETS.map((target) => {
+            children: [...SHARE_TARGETS.map((target) => {
               const isShared = node.shareWith?.includes(target.key) ?? false;
               return isShared
                 ? { key: `unshare:${target.key}`, label: t("files.unshareWith", { apiName: target.label }) }
                 : { key: `share:${target.key}`, label: target.label };
-            }),
+            }), ...connectionItems],
           },
           {
             key: "share-with-person",
@@ -161,7 +182,21 @@ export function useFolderContentActions(
     if (key === "customize") setCustomizing(true);
     if (key === "share-with-person") setSharingWithPerson(true);
     if (key === "delete") handleDelete();
-    if (key.startsWith("unshare:")) {
+    if (key.startsWith("connect:")) {
+      const [, id, permission] = key.split(":");
+      connectMutation.mutate(
+        { id: Number(id), folderId: node.id, permission: permission as ConnectionPermission },
+        {
+          onSuccess: () => message.success(t("connections.shared", { name: node.name })),
+          onError: () => message.error(t("connections.shareFailed")),
+        },
+      );
+    } else if (key.startsWith("disconnect:")) {
+      disconnectMutation.mutate(
+        { id: Number(key.slice("disconnect:".length)), folderId: node.id },
+        { onError: () => message.error(t("connections.unshareFailed")) },
+      );
+    } else if (key.startsWith("unshare:")) {
       const apiName = key.slice("unshare:".length);
       revokeShareMutation.mutate(
         { fileId: node.id, apiName },

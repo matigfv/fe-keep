@@ -436,5 +436,27 @@
       "title": "Need more help?",
       "description": "Find this guide and more details anytime from your profile icon (top right) → Help."
     }
+  },
+  "connections": {
+    "title": "Connections",
+    "hint": "Create an API key so another system can reach only the folders you share with it. Share from each folder's menu.",
+    "namePlaceholder": "System name (e.g. Movements)",
+    "create": "Create key",
+    "createFailed": "Could not create the key",
+    "keyTitle": "Your API key",
+    "keyHint": "Copy it now: it is not shown again. The other system sends it in the X-API-Key header.",
+    "done": "I copied it",
+    "revoke": "Revoke",
+    "revokeTitle": "Revoke \"{{name}}\"?",
+    "revokeContent": "The system loses access immediately.",
+    "revokeFailed": "Could not revoke the connection",
+    "noFolders": "No shared folders",
+    "shared": "\"{{name}}\" shared",
+    "shareFailed": "Could not share the folder",
+    "unshareFailed": "Could not stop sharing",
+    "permission": {
+      "READ": "Read only",
+      "READ_WRITE": "Read and write"
+    }
   }
 }

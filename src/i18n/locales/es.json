@@ -436,5 +436,27 @@
       "title": "¿Necesitás más ayuda?",
       "description": "Encontrá esta guía y más detalles en cualquier momento desde el ícono de tu perfil (arriba a la derecha) → Ayuda."
     }
+  },
+  "connections": {
+    "title": "Conexiones",
+    "hint": "Generá una API key para que otro sistema acceda solo a las carpetas que le compartas. Compartí desde el menú de cada carpeta.",
+    "namePlaceholder": "Nombre del sistema (ej. Movements)",
+    "create": "Generar key",
+    "createFailed": "No se pudo generar la key",
+    "keyTitle": "Tu API key",
+    "keyHint": "Copiala ahora: no se vuelve a mostrar. El otro sistema la envía en el header X-API-Key.",
+    "done": "Ya la copié",
+    "revoke": "Revocar",
+    "revokeTitle": "¿Revocar \"{{name}}\"?",
+    "revokeContent": "El sistema pierde el acceso de inmediato.",
+    "revokeFailed": "No se pudo revocar la conexión",
+    "noFolders": "Sin carpetas compartidas",
+    "shared": "\"{{name}}\" compartida",
+    "shareFailed": "No se pudo compartir la carpeta",
+    "unshareFailed": "No se pudo dejar de compartir",
+    "permission": {
+      "READ": "Solo lectura",
+      "READ_WRITE": "Lectura y escritura"
+    }
   }
 }

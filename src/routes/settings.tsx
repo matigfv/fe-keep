@@ -6,6 +6,8 @@ import { RoleEnum } from "../enums/RoleEnum";
 import { SettingInviteWorkspaces } from "../components/settings/SettingInviteWorkspaces";
 import { SettingSentInvitations } from "../components/settings/SettingSentInvitations";
 import { SettingCurrentWorkspace } from "../components/settings/SettingCurrentWorkspace";
+import { SettingConnections } from "../components/settings/SettingConnections";
+import { useUserRoles } from "../hooks/useUserRoles";
 
 const { Title } = Typography;
 
@@ -18,6 +20,7 @@ export const Route = createFileRoute("/settings")({
 
 function RouteComponent() {
   const { t } = useTranslation();
+  const { isAdmin } = useUserRoles();
 
   return (
     <Row justify="center" style={{ paddingTop: 30, paddingBottom: 30 }}>
@@ -29,6 +32,7 @@ function RouteComponent() {
           <SettingInviteWorkspaces />
           <SettingSentInvitations />
           <SettingCurrentWorkspace />
+          {isAdmin && <SettingConnections />}
         </Flex>
       </Col>
     </Row>
