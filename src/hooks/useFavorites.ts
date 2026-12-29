@@ -6,14 +6,17 @@ import { FILE_SYSTEM_TREE_QUERY_KEY } from "./useFileSystemTree";
 export const FAVORITES_QUERY_KEY = ["favorites"] as const;
 
 export const useFavorites = () => {
-  const { currentWorkspace } = useCurrentWorkspace();
+  const { currentWorkspace, isLoading: isWorkspaceLoading } = useCurrentWorkspace();
   const workspaceId = currentWorkspace?.workspaceId;
 
-  return useQuery({
+  const query = useQuery({
     queryKey: [...FAVORITES_QUERY_KEY, workspaceId],
     queryFn: () => getFavorites(workspaceId!),
     enabled: workspaceId !== undefined,
   });
+
+  // The query stays disabled until the workspace is known; count that as loading too.
+  return { ...query, isLoading: query.isLoading || isWorkspaceLoading };
 };
 
 export const useToggleFavorite = () => {

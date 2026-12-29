@@ -75,7 +75,7 @@ export default function FolderContentsPanel({
   const contextMenuItems: MenuProps["items"] = [
     { key: "create-folder", label: t("files.createFolder"), icon: <FolderAddOutlined /> },
   ];
-  const { data: tree = [] } = useFileSystemTree();
+  const { data: tree = [], isLoading: isTreeLoading } = useFileSystemTree();
   const [creatingFolder, setCreatingFolder] = useState(false);
   const [movingSelection, setMovingSelection] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -291,7 +291,7 @@ export default function FolderContentsPanel({
         trigger={isSmartView ? [] : ["contextMenu"]}
       >
         <div style={{ flex: 1, minHeight: "60vh" }} onClick={handleEmptyAreaTap}>
-          {isLoading ? (
+          {(isSmartView ? isLoading : isTreeLoading) ? (
             <Flex align="center" justify="center" style={{ minHeight: "50vh" }}>
               <Spin />
             </Flex>

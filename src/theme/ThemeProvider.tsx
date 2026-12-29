@@ -1,4 +1,5 @@
 import { useState, useEffect, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { ThemeContext } from "./ThemeContext";
 
 const STORAGE_KEY = "theme";
@@ -28,7 +29,48 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const toggleTheme = () => setIsDark((prev) => !prev);
+  const toggleTheme = () => {
+    const apply = () => setIsDark((prev) => !prev);
+    if (
+      !document.startViewTransition ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      apply();
+      return;
+    }
+
+    const active = document.activeElement;
+    const rect =
+      active && active !== document.body
+        ? (active.closest("label") ?? active).getBoundingClientRect()
+        : null;
+    const x = rect ? rect.left + rect.width / 2 : window.innerWidth;
+    const y = rect ? rect.top + rect.height / 2 : 0;
+    const radius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    );
+
+    document
+      .startViewTransition(() => flushSync(apply))
+      .ready.then(
+        () =>
+          document.documentElement.animate(
+            {
+              clipPath: [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${radius}px at ${x}px ${y}px)`,
+              ],
+            },
+            {
+              duration: 500,
+              easing: "cubic-bezier(0.77, 0, 0.175, 1)",
+              pseudoElement: "::view-transition-new(root)",
+            },
+          ),
+        () => {},
+      );
+  };
 
   return <ThemeContext.Provider value={{ isDark, toggleTheme }}>{children}</ThemeContext.Provider>;
 }

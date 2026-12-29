@@ -1,0 +1,9 @@
+# Theme transition and loading states
+
+Objective: port the fe-movements dark mode reveal effect and stop the "No data" flash while loading.
+Route: direct inline (small, understood edits). Checks: tsc, lint, existing tests.
+
+- [x] T1 Theme toggle with view-transition reveal (ThemeProvider, index.css, App tokens)
+- [x] T2 Spinner while workspace/tree/list queries load
+
+Evidence: tsc and eslint clean, vitest 182/182. Not checked visually.

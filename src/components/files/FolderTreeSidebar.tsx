@@ -1,5 +1,5 @@
 import { useMemo, useRef } from "react";
-import { Button, Flex, Tooltip, Tree, type TreeDataNode } from "antd";
+import { Button, Flex, Spin, Tooltip, Tree, type TreeDataNode } from "antd";
 import FolderOutlined from "@ant-design/icons/FolderOutlined";
 import FileOutlined from "@ant-design/icons/FileOutlined";
 import UploadOutlined from "@ant-design/icons/UploadOutlined";
@@ -49,7 +49,7 @@ export default function FolderTreeSidebar({ activeFolderId, onNavigate }: Folder
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
-  const { data: tree = [] } = useFileSystemTree();
+  const { data: tree = [], isLoading } = useFileSystemTree();
   const { moveIfValid } = useMoveNode();
   const { runUploads } = useUploadQueue();
   const { registerRef } = useTourRefs();
@@ -127,32 +127,38 @@ export default function FolderTreeSidebar({ activeFolderId, onNavigate }: Folder
       >
         {t("files.trashTitle")}
       </Button>
-      <Tree
-        treeData={treeData}
-        selectedKeys={[activeFolderId]}
-        defaultExpandAll
-        showIcon
-        blockNode
-        draggable
-        // Solo se puede soltar "adentro" de una carpeta (dropPosition 0), no como
-        // hermano antes/después de un nodo — acá no hay reordenamiento, solo mover.
-        allowDrop={({ dropNode, dropPosition }) => dropPosition === 0 && !dropNode.isLeaf}
-        onDragStart={({ event, node }) => {
-          event.dataTransfer.setData(MOVE_NODE_DATA_TYPE, String(node.key));
-          event.dataTransfer.effectAllowed = "move";
-        }}
-        onDrop={({ event, node }) => {
-          if (node.isLeaf) return;
-          const draggedId = event.dataTransfer.getData(MOVE_NODE_DATA_TYPE);
-          moveIfValid(draggedId, String(node.key));
-        }}
-        onSelect={(keys) => {
-          const folderId = keys[0];
-          if (typeof folderId !== "string") return;
-          navigate({ to: "/files/$folderId", params: { folderId } });
-          onNavigate?.();
-        }}
-      />
+      {isLoading ? (
+        <Flex justify="center" style={{ padding: 16 }}>
+          <Spin />
+        </Flex>
+      ) : (
+        <Tree
+          treeData={treeData}
+          selectedKeys={[activeFolderId]}
+          defaultExpandAll
+          showIcon
+          blockNode
+          draggable
+          // Solo se puede soltar "adentro" de una carpeta (dropPosition 0), no como
+          // hermano antes/después de un nodo — acá no hay reordenamiento, solo mover.
+          allowDrop={({ dropNode, dropPosition }) => dropPosition === 0 && !dropNode.isLeaf}
+          onDragStart={({ event, node }) => {
+            event.dataTransfer.setData(MOVE_NODE_DATA_TYPE, String(node.key));
+            event.dataTransfer.effectAllowed = "move";
+          }}
+          onDrop={({ event, node }) => {
+            if (node.isLeaf) return;
+            const draggedId = event.dataTransfer.getData(MOVE_NODE_DATA_TYPE);
+            moveIfValid(draggedId, String(node.key));
+          }}
+          onSelect={(keys) => {
+            const folderId = keys[0];
+            if (typeof folderId !== "string") return;
+            navigate({ to: "/files/$folderId", params: { folderId } });
+            onNavigate?.();
+          }}
+        />
+      )}
       <div ref={(el) => registerRef("storage", el)}>
         <WorkspaceUsageIndicator />
       </div>

@@ -108,6 +108,8 @@ function ThemedApp() {
       token: {
         fontFamily: "Inter",
         borderRadius: 10,
+        colorTextDescription: isDark ? "rgba(255, 255, 255, 0.65)" : "rgba(0, 0, 0, 0.65)",
+        colorTextPlaceholder: isDark ? "rgba(255, 255, 255, 0.55)" : "rgba(0, 0, 0, 0.55)",
       },
     }),
     [isDark],

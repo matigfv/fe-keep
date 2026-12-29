@@ -101,3 +101,10 @@ body {
 .fade-in {
   animation: fade-in 0.22s ease both;
 }
+
+/* Theme toggle: the circular reveal is animated from ThemeProvider. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

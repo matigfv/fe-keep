@@ -9,14 +9,17 @@ import { WORKSPACE_USAGE_QUERY_KEY } from "./useWorkspaceUsage";
 export const TRASH_QUERY_KEY = ["trash"] as const;
 
 export const useTrash = () => {
-  const { currentWorkspace } = useCurrentWorkspace();
+  const { currentWorkspace, isLoading: isWorkspaceLoading } = useCurrentWorkspace();
   const workspaceId = currentWorkspace?.workspaceId;
 
-  return useQuery({
+  const query = useQuery({
     queryKey: [...TRASH_QUERY_KEY, workspaceId],
     queryFn: () => getTrash(workspaceId!),
     enabled: workspaceId !== undefined,
   });
+
+  // The query stays disabled until the workspace is known; count that as loading too.
+  return { ...query, isLoading: query.isLoading || isWorkspaceLoading };
 };
 
 export const useRestoreNode = () => {
