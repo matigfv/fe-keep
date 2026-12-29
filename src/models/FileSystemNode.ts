@@ -28,6 +28,5 @@ export interface FileSystemNode {
   id: string;
   name: string;
   children: FileSystemNode[] | null;
-  shareWith: string[] | null;
   metadata: FileSystemNodeMetadata;
 }

@@ -6,15 +6,7 @@ export const SharePermission = {
 
 export type SharePermission = (typeof SharePermission)[keyof typeof SharePermission];
 
-export interface FileShare {
-  id: string;
-  fileId: string;
-  apiName: string;
-  permission: SharePermission;
-}
-
-/** A share with a specific person (by email), as opposed to FileShare which shares with another
- * app in the suite. `expiresAt` null means it never expires. */
+/** A share with a specific person (by email). `expiresAt` null means it never expires. */
 export interface UserFileShare {
   id: string;
   fileId: string;

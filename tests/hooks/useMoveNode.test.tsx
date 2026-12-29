@@ -23,19 +23,16 @@ const treeRoot = {
   id: "root",
   name: "root",
   metadata: makeMetadata("FOLDER"),
-  shareWith: [],
   children: [
     {
       id: "20",
       name: "docs",
       metadata: makeMetadata("FOLDER"),
-      shareWith: [],
       children: [
         {
           id: "21",
           name: "child",
           metadata: makeMetadata("FOLDER"),
-          shareWith: [],
           children: [],
         },
       ],
@@ -44,7 +41,6 @@ const treeRoot = {
       id: "30",
       name: "photos",
       metadata: makeMetadata("FOLDER"),
-      shareWith: [],
       children: [],
     },
   ],

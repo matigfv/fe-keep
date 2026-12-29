@@ -1,11 +1,10 @@
 import { useState } from "react";
-import { Avatar, Card, Checkbox, Dropdown, Tooltip, Typography, theme } from "antd";
+import { Card, Checkbox, Dropdown, Tooltip, Typography, theme } from "antd";
 import { useTranslation } from "react-i18next";
 import StarFilled from "@ant-design/icons/StarFilled";
 import StarOutlined from "@ant-design/icons/StarOutlined";
 import UsergroupAddOutlined from "@ant-design/icons/UsergroupAddOutlined";
 import { formatFileSize } from "../../utils/formatFileSize";
-import { shareAbbreviation } from "../../utils/shareAbbreviation";
 import { getFolderIcon } from "../../utils/folderCustomization";
 import type { FileSystemNode } from "../../models/FileSystemNode";
 import { useFolderContentActions } from "../../hooks/useFolderContentActions";
@@ -102,25 +101,6 @@ export default function FolderContentCard({
           }}
           onClick={(e) => e.stopPropagation()}
         >
-          {node.shareWith && node.shareWith.length > 0 && (
-            <Avatar.Group>
-              {node.shareWith.map((apiName) => (
-                <Tooltip key={apiName} title={t("files.sharedWithTooltip", { apiName })}>
-                  <Avatar
-                    size={28}
-                    style={{
-                      backgroundColor: token.colorPrimary,
-                      fontSize: 10,
-                      fontWeight: 600,
-                      cursor: "default",
-                    }}
-                  >
-                    {shareAbbreviation(apiName)}
-                  </Avatar>
-                </Tooltip>
-              ))}
-            </Avatar.Group>
-          )}
           {node.metadata.sharedWithUserCount > 0 && (
             <Tooltip title={t("files.shareWithPerson.sharedWithCountTooltip", { count: node.metadata.sharedWithUserCount })}>
               <span

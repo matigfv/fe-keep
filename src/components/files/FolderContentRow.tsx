@@ -1,12 +1,11 @@
 import { useState } from "react";
-import { Avatar, Checkbox, Dropdown, Flex, Grid, Tooltip, Typography, theme } from "antd";
+import { Checkbox, Dropdown, Flex, Grid, Tooltip, Typography, theme } from "antd";
 import { useTranslation } from "react-i18next";
 import StarFilled from "@ant-design/icons/StarFilled";
 import StarOutlined from "@ant-design/icons/StarOutlined";
 import UsergroupAddOutlined from "@ant-design/icons/UsergroupAddOutlined";
 import ExpiryTag from "./ExpiryTag";
 import { formatFileSize } from "../../utils/formatFileSize";
-import { shareAbbreviation } from "../../utils/shareAbbreviation";
 import { getFolderIcon } from "../../utils/folderCustomization";
 import type { FileSystemNode } from "../../models/FileSystemNode";
 import { useFolderContentActions } from "../../hooks/useFolderContentActions";
@@ -134,27 +133,6 @@ export default function FolderContentRow({
               {node.name}
             </Text>
             <ExpiryTag expiresOn={node.metadata.expiresOn} />
-            {node.shareWith && node.shareWith.length > 0 && (
-              <div onClick={(e) => e.stopPropagation()}>
-                <Avatar.Group>
-                  {node.shareWith.map((apiName) => (
-                    <Tooltip key={apiName} title={t("files.sharedWithTooltip", { apiName })}>
-                      <Avatar
-                        size={22}
-                        style={{
-                          backgroundColor: token.colorPrimary,
-                          fontSize: 9,
-                          fontWeight: 600,
-                          cursor: "default",
-                        }}
-                      >
-                        {shareAbbreviation(apiName)}
-                      </Avatar>
-                    </Tooltip>
-                  ))}
-                </Avatar.Group>
-              </div>
-            )}
             {node.metadata.sharedWithUserCount > 0 && (
               <Tooltip title={t("files.shareWithPerson.sharedWithCountTooltip", { count: node.metadata.sharedWithUserCount })}>
                 <span style={{ display: "flex", alignItems: "center", fontSize: 14, color: token.colorPrimary, flexShrink: 0 }}>

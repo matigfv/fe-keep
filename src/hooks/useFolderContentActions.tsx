@@ -1,5 +1,4 @@
 import { useRef, useState, type DragEvent } from "react";
-import axios from "axios";
 import { App as AntdApp, Input, Typography, type MenuProps } from "antd";
 import { useTranslation } from "react-i18next";
 import BgColorsOutlined from "@ant-design/icons/BgColorsOutlined";
@@ -18,24 +17,14 @@ import { useSetExpiration } from "./useExpiry";
 import { useDownloadFile } from "./useDownloadFile";
 import { useMoveNode, MOVE_NODE_DATA_TYPE } from "./useMoveNode";
 import { useUserRoles } from "./useUserRoles";
-import { useShareFile } from "./useShareFile";
-import { useRevokeShare } from "./useRevokeShare";
 import { useConnections, useShareWithConnection, useUnshareFromConnection } from "./useConnections";
 import type { ConnectionPermission } from "../api/connectionsApi";
 import { useToggleFavorite } from "./useFavorites";
-import { SharePermission } from "../models/FileShare";
 import { isPreviewableContentType } from "../utils/filePreview";
 import { isTouchDevice } from "../utils/isTouchDevice";
 import { getFileTypeIcon } from "../utils/getFileTypeIcon";
 
 const LONG_PRESS_MS = 450;
-
-// "api-movements", con "s" — tiene que coincidir exacto con el nombre real de la app (así se
-// llama en Keycloak/AppFileShare), si no el share nunca matchea del lado de api-keep.
-const SHARE_TARGETS =[
-  { key: "api-movements", label: "api-movements" },
-  { key: "eva-client", label: "Eva" },
-];
 
 /**
  * Shared behavior behind both the grid card (FolderContentCard) and the list row
@@ -52,8 +41,6 @@ export function useFolderContentActions(
   const { isAdmin } = useUserRoles();
   const deleteMutation = useDeleteFolder();
   const downloadMutation = useDownloadFile();
-  const shareMutation = useShareFile();
-  const revokeShareMutation = useRevokeShare();
   const { data: connections = [] } = useConnections();
   const connectMutation = useShareWithConnection();
   const disconnectMutation = useUnshareFromConnection();
@@ -149,19 +136,11 @@ export function useFolderContentActions(
     { key: "activity", label: t("files.activity.menuLabel"), icon: <HistoryOutlined /> },
     ...(isFolder ? [] : [{ key: "expiry", label: t("files.expiry.menuLabel"), icon: <CalendarOutlined /> }]),
     ...(isFolder ? [{ key: "customize", label: t("files.customize"), icon: <BgColorsOutlined /> }] : []),
+    ...(isAdmin && connectionItems.length > 0
+      ? [{ key: "share", label: t("files.shareWith"), icon: <ShareAltOutlined />, children: connectionItems }]
+      : []),
     ...(isAdmin
       ? [
-          {
-            key: "share",
-            label: t("files.shareWith"),
-            icon: <ShareAltOutlined />,
-            children: [...SHARE_TARGETS.map((target) => {
-              const isShared = node.shareWith?.includes(target.key) ?? false;
-              return isShared
-                ? { key: `unshare:${target.key}`, label: t("files.unshareWith", { apiName: target.label }) }
-                : { key: `share:${target.key}`, label: target.label };
-            }), ...connectionItems],
-          },
           {
             key: "share-with-person",
             label: t("files.shareWithPerson.menuLabel"),
@@ -195,29 +174,6 @@ export function useFolderContentActions(
       disconnectMutation.mutate(
         { id: Number(key.slice("disconnect:".length)), folderId: node.id },
         { onError: () => message.error(t("connections.unshareFailed")) },
-      );
-    } else if (key.startsWith("unshare:")) {
-      const apiName = key.slice("unshare:".length);
-      revokeShareMutation.mutate(
-        { fileId: node.id, apiName },
-        {
-          onSuccess: () => message.success(t("files.unsharedSuccess", { name: node.name, apiName })),
-          onError: () => message.error(t("files.unsharedFailed", { name: node.name, apiName })),
-        },
-      );
-    } else if (key.startsWith("share:")) {
-      const apiName = key.slice("share:".length);
-      shareMutation.mutate(
-        { fileId: node.id, apiName, permission: SharePermission.READ_WRITE },
-        {
-          onSuccess: () => message.success(t("files.sharedSuccess", { name: node.name, apiName })),
-          onError: (error) => {
-            const alreadyShared = axios.isAxiosError(error) && error.response?.status === 409;
-            message.error(
-              t(alreadyShared ? "files.sharedAlready" : "files.sharedFailed", { name: node.name, apiName }),
-            );
-          },
-        },
       );
     }
   };

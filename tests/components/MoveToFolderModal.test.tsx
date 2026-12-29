@@ -16,7 +16,6 @@ function folderAt(id: string, name: string, children: FileSystemNode[] = []): Fi
     id,
     name,
     children,
-    shareWith: null,
     metadata: {
       size: null,
       lastModified: "",
@@ -35,7 +34,6 @@ function fileAt(id: string, name: string): FileSystemNode {
     id,
     name,
     children: null,
-    shareWith: null,
     metadata: {
       size: 100,
       lastModified: "",

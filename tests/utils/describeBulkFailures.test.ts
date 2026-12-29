@@ -7,7 +7,6 @@ function nodeAt(id: string, name: string): FileSystemNode {
     id,
     name,
     children: null,
-    shareWith: null,
     metadata: {
       size: 0,
       lastModified: "2026-08-21T00:00:00Z",
