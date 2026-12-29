@@ -33,6 +33,9 @@ export const getRecentFiles = (workspaceId: number, limit?: number) =>
 export const getExpiringFiles = (workspaceId: number) =>
   api.get<FileSystemNode[]>("folders/expiring", { params: { workspaceId } }).then((r) => r.data);
 
+export const getExpirySuggestion = (nodeId: string) =>
+  api.get<{ expiresOn: string | null }>(`folders/${nodeId}/expiration/suggestion`).then((r) => r.data.expiresOn);
+
 export const setExpiration = (nodeId: string, expiresOn: string | null) =>
   api.patch<FileSystemNode>(`folders/${nodeId}/expiration`, { expiresOn }).then((r) => r.data);
 

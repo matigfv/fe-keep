@@ -4,7 +4,7 @@ import { formatFileSize } from "./formatFileSize";
 export const MAX_UPLOAD_SIZE_BYTES = 50 * 1024 * 1024;
 
 export function getUploadRejectionReason(file: File, t: TFunction): string | null {
-  if (file.type.startsWith("image/") || file.type.startsWith("video/")) {
+  if (file.type.startsWith("video/") || file.type.startsWith("image/svg") || file.name.toLowerCase().endsWith(".svg")) {
     return t("files.uploadRejectedMedia", { name: file.name });
   }
   if (file.size > MAX_UPLOAD_SIZE_BYTES) {

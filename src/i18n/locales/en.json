@@ -58,7 +58,7 @@
     "dropHint": "Drop your files here to upload them",
     "moveFailed": "Couldn't move the item",
     "moveIntoSelfError": "You can't move a folder into itself",
-    "uploadRejectedMedia": "\"{{name}}\": photos and videos are managed in Immich, not Keep",
+    "uploadRejectedMedia": "\"{{name}}\": videos and SVG images can't be uploaded",
     "uploadRejectedTooLarge": "\"{{name}}\": exceeds the maximum size of {{maxSize}}",
     "storageUsage": "{{used}} / {{total}} used",
     "emptyFolderTitle": "This folder is empty",
@@ -179,6 +179,7 @@
       "menuLabel": "Expiry date",
       "modalTitle": "Expiry date of {{name}}",
       "hint": "Leave it empty to remove the date.",
+      "suggested": "Date suggested from the document. Check it before saving.",
       "saveFailed": "Could not save the expiry date",
       "homeTitle": "Expiring soon",
       "expiresOn": "Expires on {{date}}",
@@ -292,7 +293,7 @@
     "welcomeStep": {
       "intro1": "Upload your first files to get started.",
       "intro2": "You can add them later if you'd rather continue without any.",
-      "intro3": "Keep is for important documents (PDFs, contracts, notes), not photos or videos — those are managed in Immich.",
+      "intro3": "Keep is for important documents (PDFs, contracts, notes and photos of documents), not videos.",
       "selectFiles": "Select files",
       "back": "Back",
       "finish": "Finish"
@@ -333,12 +334,12 @@
           "On mobile, tapping the empty background of the content panel opens the file picker"
         ],
         "list2": [
-          "Images and videos aren't allowed — they're managed in Immich, not Keep",
+          "Videos and SVG images aren't allowed",
           "Each file has a maximum allowed size",
           "Uploads are processed several at a time, but with a concurrency limit to avoid overloading the server"
         ],
         "tip": "If you upload many files at once and some fail, you'll see a notice indicating how many couldn't be uploaded, without affecting the rest.",
-        "tipMedia": "This isn't a broken limitation: Keep is for important documents you don't want to lose (PDFs, contracts, notes), not your photo library. Photos and videos have their own app in the suite, Immich, built for that."
+        "tipMedia": "You can upload photos of documents (JPG or PNG): their text is searchable and, if they expire, Keep suggests the date."
       },
       "organize": {
         "title": "Organize: create, move, rename and delete",

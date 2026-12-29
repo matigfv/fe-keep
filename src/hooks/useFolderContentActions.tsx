@@ -14,6 +14,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { FileSystemNodeType, type FileSystemNode } from "../models/FileSystemNode";
 import { useDeleteFolder } from "./useDeleteFolder";
 import { useSetExpiration } from "./useExpiry";
+import { getExpirySuggestion } from "../api/foldersApi";
 import { useDownloadFile } from "./useDownloadFile";
 import { useMoveNode, MOVE_NODE_DATA_TYPE } from "./useMoveNode";
 import { useUserRoles } from "./useUserRoles";
@@ -75,8 +76,9 @@ export function useFolderContentActions(
     });
   };
 
-  const handleExpiry = () => {
-    let expiresOn = node.metadata.expiresOn ?? "";
+  const handleExpiry = async () => {
+    const suggested = node.metadata.expiresOn ? null : await getExpirySuggestion(node.id).catch(() => null);
+    let expiresOn = node.metadata.expiresOn ?? suggested ?? "";
     modal.confirm({
       title: t("files.expiry.modalTitle", { name: node.name }),
       content: (
@@ -87,7 +89,9 @@ export function useFolderContentActions(
             aria-label={t("files.expiry.menuLabel")}
             onChange={(event) => (expiresOn = event.target.value)}
           />
-          <Typography.Text type="secondary">{t("files.expiry.hint")}</Typography.Text>
+          <Typography.Text type="secondary">
+            {t(suggested ? "files.expiry.suggested" : "files.expiry.hint")}
+          </Typography.Text>
         </>
       ),
       okText: t("files.expiry.save"),
@@ -155,7 +159,7 @@ export function useFolderContentActions(
     domEvent.stopPropagation();
     if (key === "preview") setPreviewing(true);
     if (key === "download") handleDownload();
-    if (key === "expiry") handleExpiry();
+    if (key === "expiry") void handleExpiry();
     if (key === "rename") setRenaming(true);
     if (key === "activity") setViewingActivity(true);
     if (key === "customize") setCustomizing(true);

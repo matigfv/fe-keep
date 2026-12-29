@@ -58,7 +58,7 @@
     "dropHint": "Soltá los archivos acá para subirlos",
     "moveFailed": "No se pudo mover el elemento",
     "moveIntoSelfError": "No podés mover una carpeta dentro de sí misma",
-    "uploadRejectedMedia": "\"{{name}}\": las fotos y videos se gestionan en Immich, no en Keep",
+    "uploadRejectedMedia": "\"{{name}}\": no se pueden subir videos ni imágenes SVG",
     "uploadRejectedTooLarge": "\"{{name}}\": supera el tamaño máximo de {{maxSize}}",
     "storageUsage": "{{used}} / {{total}} usado",
     "emptyFolderTitle": "Esta carpeta está vacía",
@@ -179,6 +179,7 @@
       "menuLabel": "Vencimiento",
       "modalTitle": "Vencimiento de {{name}}",
       "hint": "Dejalo vacío para quitar la fecha.",
+      "suggested": "Fecha sugerida a partir del documento. Revisala antes de guardar.",
       "saveFailed": "No se pudo guardar el vencimiento",
       "homeTitle": "Por vencer",
       "expiresOn": "Vence el {{date}}",
@@ -292,7 +293,7 @@
     "welcomeStep": {
       "intro1": "Subí tus primeros archivos para empezar.",
       "intro2": "Podés agregarlos más adelante si preferís continuar sin nada.",
-      "intro3": "Keep es para documentos importantes (PDFs, contratos, notas), no fotos ni videos — esos se gestionan en Immich.",
+      "intro3": "Keep es para documentos importantes (PDFs, contratos, notas y fotos de documentos), no videos.",
       "selectFiles": "Seleccionar archivos",
       "back": "Volver",
       "finish": "Finalizar"
@@ -333,12 +334,12 @@
           "En mobile, tocar el fondo vacío del panel de contenido abre el selector de archivos"
         ],
         "list2": [
-          "No se permiten imágenes ni videos — se gestionan en Immich, no en Keep",
+          "No se permiten videos ni imágenes SVG",
           "Cada archivo tiene un tamaño máximo permitido",
           "Las subidas se procesan de a varias a la vez, pero con un límite de simultáneas para no saturar el servidor"
         ],
         "tip": "Si subís muchos archivos a la vez y algunos fallan, vas a ver un aviso indicando cuántos no se pudieron subir sin afectar al resto.",
-        "tipMedia": "Esto no es un límite roto: Keep es para documentos importantes que no querés perder (PDFs, contratos, notas), no para tu fototeca. Las fotos y videos tienen su propia app en la suite, Immich, pensada para eso."
+        "tipMedia": "Podés subir fotos de documentos (JPG o PNG): su texto se puede buscar y, si tienen vencimiento, Keep te sugiere la fecha."
       },
       "organize": {
         "title": "Organizar: crear, mover, renombrar y eliminar",

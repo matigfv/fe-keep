@@ -192,9 +192,9 @@ describe("UploadQueueProvider - error paths", () => {
     );
   });
 
-  it("rejects an image/video file before ever calling the upload mutation", async () => {
+  it("rejects a video file before ever calling the upload mutation", async () => {
     const { result } = renderQueue();
-    const photo = makeFile("vacaciones.jpg", 1000, "image/jpeg");
+    const photo = makeFile("vacaciones.mp4", 1000, "video/mp4");
 
     await act(async () => {
       await result.current.runUploads("folder-1", [photo], i18n.t);
