@@ -3,6 +3,8 @@ import { api, LARGE_FILE_TIMEOUT_MS } from "../api/axios";
 import type { FileSystemNode } from "../models/FileSystemNode";
 import { isPdfContentType } from "../utils/filePreview";
 
+const PHOTO_TYPES = ["image/jpeg", "image/png"];
+
 const toDataUrl = (blob: Blob) =>
   new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
@@ -11,7 +13,7 @@ const toDataUrl = (blob: Blob) =>
     reader.readAsDataURL(blob);
   });
 
-/** First page of a PDF as a data URL, or null (not a PDF, still loading, or the backend has none). */
+/** First page of a PDF or a reduced photo as a data URL, or null (other type, loading, or none). */
 export function useThumbnail(node: FileSystemNode): string | null {
   const { data } = useQuery({
     queryKey: ["thumbnail", node.id],
@@ -22,7 +24,7 @@ export function useThumbnail(node: FileSystemNode): string | null {
       });
       return toDataUrl(response.data);
     },
-    enabled: isPdfContentType(node.metadata.contentType),
+    enabled: isPdfContentType(node.metadata.contentType) || PHOTO_TYPES.includes(node.metadata.contentType ?? ""),
     staleTime: Infinity,
     retry: false,
   });
