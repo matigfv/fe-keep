@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-29
+
+### Added
+- The apps menu links to Identity Admin.
+
 ## [1.10.0] - 2026-12-03
 
 ### Added
