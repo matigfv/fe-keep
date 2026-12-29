@@ -263,6 +263,7 @@ export default function FolderContentsPanel({
           <Button type="text" icon={<CloseOutlined />} onClick={clearSelection} />
         </Flex>
       )}
+      {!isSmartView && folderId === ROOT_FOLDER_ID && <HomeSections />}
       <Flex align="center" justify="space-between" gap={8} style={{ marginBottom: 16 }}>
         {isMobile ? (
           <Dropdown
@@ -333,7 +334,6 @@ export default function FolderContentsPanel({
         trigger={isSmartView ? [] : ["contextMenu"]}
       >
         <div style={{ flex: 1, minHeight: "60vh", paddingBottom: isMobile ? 88 : 0 }}>
-          {!isSmartView && folderId === ROOT_FOLDER_ID && <HomeSections />}
           {(isSmartView ? isLoading : isTreeLoading) ? (
             <Flex align="center" justify="center" style={{ minHeight: "50vh" }}>
               <Spin />

@@ -62,12 +62,13 @@ function HomeFile({ node }: { node: FileSystemNode }) {
 
 /** A horizontal row of files; renders nothing until there is something to show. */
 function Section({ title, files }: { title: string; files: FileSystemNode[] }) {
+  const { token } = theme.useToken();
   if (files.length === 0) return null;
 
   return (
     <section aria-label={title} style={{ marginBottom: 24 }}>
       <Typography.Title level={5}>{title}</Typography.Title>
-      <Flex gap={12} style={{ overflowX: "auto", paddingBottom: 4 }}>
+      <Flex gap={12} style={{ overflowX: "auto", paddingBottom: 8, scrollbarWidth: "thin", scrollbarColor: `${token.colorFill} transparent` }}>
         {files.map((node) => (
           <HomeFile key={node.id} node={node} />
         ))}
