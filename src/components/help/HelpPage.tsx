@@ -1,3 +1,4 @@
+import module from "../../../package.json";
 import React, { useMemo } from "react";
 import { Col, Collapse, Flex, Row, theme, Typography } from "antd";
 import CheckSquareOutlined from "@ant-design/icons/CheckSquareOutlined";
@@ -174,7 +175,7 @@ export function HelpPage() {
           }}
         >
           <Text type="secondary" style={{ fontSize: 13 }}>
-            {t("help.footer")}
+            {t("help.footer")} · M-1 ©{new Date().getFullYear()} Created by Mati FV v{module.version}
           </Text>
         </Flex>
       </Col>

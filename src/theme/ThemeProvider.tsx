@@ -19,7 +19,6 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   const [isDark, setIsDark] = useState<boolean>(getInitialTheme);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, isDark ? "dark" : "light");
     document.body.setAttribute("data-theme", isDark ? "dark" : "light");
   }, [isDark]);
 
@@ -29,7 +28,18 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Until the user picks a theme, keep following the system.
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const follow = (e: MediaQueryListEvent) => {
+      if (!localStorage.getItem(STORAGE_KEY)) setIsDark(e.matches);
+    };
+    media.addEventListener?.("change", follow);
+    return () => media.removeEventListener?.("change", follow);
+  }, []);
+
   const toggleTheme = () => {
+    localStorage.setItem(STORAGE_KEY, isDark ? "light" : "dark");
     const apply = () => setIsDark((prev) => !prev);
     if (
       !document.startViewTransition ||

@@ -176,7 +176,8 @@
     "moreActions": "More actions",
     "bulkPurgeConfirmTitle": "Permanently delete {{count}} item(s)?",
     "emptyFolderHintTouch": "Tap the upload button to add content",
-    "homeTitle": "Home"
+    "homeTitle": "Home",
+    "back": "Back"
   },
   "common": {
     "loading": "Loading...",

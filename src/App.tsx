@@ -8,6 +8,7 @@ import type { RootRouteContext } from "./routes/__root";
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { AuthContext } from "./auth/AuthContext";
 import { useKeycloak } from "@react-keycloak/web";
+import { isTouchDevice } from "./utils/isTouchDevice";
 import esES from "antd/locale/es_ES";
 import enUS from "antd/locale/en_US";
 import { useTranslation } from "react-i18next";
@@ -111,6 +112,7 @@ function ThemedApp() {
       token: {
         fontFamily: "Inter",
         borderRadius: 10,
+        ...(isTouchDevice && { controlHeight: 44 }),
         colorTextDescription: isDark ? "rgba(255, 255, 255, 0.65)" : "rgba(0, 0, 0, 0.65)",
         colorTextPlaceholder: isDark ? "rgba(255, 255, 255, 0.55)" : "rgba(0, 0, 0, 0.55)",
       },

@@ -8,7 +8,7 @@ export default function ItemActionsButton({ menu }: { menu: MenuProps }) {
   return (
     <span onClick={(e) => e.stopPropagation()} onTouchStart={(e) => e.stopPropagation()}>
       <Dropdown menu={menu} trigger={["click"]}>
-        <Button size="small" icon={<MoreOutlined />} aria-label={t("files.moreActions")} />
+        <Button icon={<MoreOutlined />} aria-label={t("files.moreActions")} />
       </Dropdown>
     </span>
   );

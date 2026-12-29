@@ -1,13 +1,12 @@
 import { createRootRouteWithContext, Outlet } from "@tanstack/react-router";
-import { Layout, theme } from "antd";
-import { Content, Footer } from "antd/es/layout/layout";
+import { Layout } from "antd";
+import { Content } from "antd/es/layout/layout";
 import NavHeader from "../components/NavHeader";
 import type { QueryClient } from "@tanstack/react-query";
 import { memo } from "react";
 import { QueryLoadingBoundary } from "../components/QueryLoadingBoundary";
 import type { AuthContextState } from "../auth/AuthContext";
 import type Keycloak from "keycloak-js";
-import module from "../../package.json";
 
 export interface RootRouteContext {
   queryClient: QueryClient;
@@ -21,7 +20,6 @@ const MemoizedNavHeader = memo(NavHeader);
 
 function RootComponent() {
   const { auth } = Route.useRouteContext();
-  const { token } = theme.useToken();
   const showChrome = !auth.firstLogin;
 
   return (
@@ -33,19 +31,6 @@ function RootComponent() {
             <Outlet />
           </QueryLoadingBoundary>
         </Content>
-        {showChrome && (
-          <Footer
-            style={{
-              textAlign: "center",
-              padding: "12px 24px",
-              fontSize: 12,
-              color: token.colorTextTertiary,
-              background: token.colorBgContainer,
-            }}
-          >
-            M-1 ©{new Date().getFullYear()} Created by Mati FV v{module.version}
-          </Footer>
-        )}
       </Layout>
     </Layout>
   );

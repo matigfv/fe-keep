@@ -1,19 +1,15 @@
 import { useEffect, useState } from "react";
 import {
   Avatar,
-  Button,
   Divider,
-  Drawer,
   Flex,
   Grid,
   Popover,
-  Segmented,
   Tag,
   theme,
   Typography,
 } from "antd";
 import LogoutOutlined from "@ant-design/icons/LogoutOutlined";
-import MenuOutlined from "@ant-design/icons/MenuOutlined";
 import MoonOutlined from "@ant-design/icons/MoonOutlined";
 import QuestionCircleOutlined from "@ant-design/icons/QuestionCircleOutlined";
 import SettingOutlined from "@ant-design/icons/SettingOutlined";
@@ -29,6 +25,7 @@ import { getUserDisplayName } from "../utils/userDisplayName";
 import { useTourRefs } from "../tour/TourRefsContext";
 import { AppsGrid } from "./AppsGrid";
 import FileSearch from "./files/FileSearch";
+import { isTouchDevice } from "../utils/isTouchDevice";
 import LanguageSwitcher from "./LanguageSwitcher";
 import WorkspaceSelector from "./WorkspaceSelector";
 import AppTour from "./onboarding/AppTour";
@@ -124,7 +121,6 @@ export default function NavHeader() {
   const { token } = theme.useToken();
   const { isDark, toggleTheme } = useTheme();
   const { data: currentUser } = useCurrentUser();
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const { registerRef } = useTourRefs();
 
@@ -145,20 +141,6 @@ export default function NavHeader() {
     }
   }, [shouldShowTour, tourOpen]);
 
-  const ThemeToggle = (
-    <Segmented
-      value={isDark ? "dark" : "light"}
-      onChange={(v) => {
-        if (v !== (isDark ? "dark" : "light")) toggleTheme();
-      }}
-      shape="round"
-      options={[
-        { label: <SunOutlined />, value: "light" },
-        { label: <MoonOutlined />, value: "dark" },
-      ]}
-    />
-  );
-
   const ProfilePopoverContent = (
     <div style={{ width: 220 }}>
       <div style={{ padding: "12px 16px" }}>
@@ -175,6 +157,11 @@ export default function NavHeader() {
         )}
       </div>
       <Divider style={{ margin: 0 }} />
+      {isMobile && (
+        <div style={{ paddingTop: 8 }}>
+          <WorkspaceSelector compact />
+        </div>
+      )}
       <Flex gap={8} style={{ padding: "8px 16px" }}>
         <ProfileTile
           icon={<SettingOutlined />}
@@ -249,7 +236,7 @@ export default function NavHeader() {
         style={{ border: "none", background: "transparent", padding: 0, borderRadius: "50%", cursor: "pointer", display: "flex" }}
       >
         <Avatar
-          size={36}
+          size={isTouchDevice ? 44 : 36}
           icon={<UserOutlined />}
           style={{ backgroundColor: token.colorPrimary, flexShrink: 0, cursor: "pointer" }}
         />
@@ -275,32 +262,19 @@ export default function NavHeader() {
         }}
       >
         {isMobile ? (
-          <>
-            <Button
-              type="text"
-              icon={<MenuOutlined style={{ fontSize: 20 }} />}
-              onClick={() => setDrawerOpen(true)}
-            />
+          <Flex align="center" gap={12} style={{ width: "100%" }}>
             <button
               onClick={() => navigate({ to: "/" })}
               aria-label={t("nav.home")}
-              style={{
-                position: "absolute",
-                left: "50%",
-                transform: "translateX(-50%)",
-                background: "transparent",
-                border: "none",
-                cursor: "pointer",
-                padding: 4,
-                display: "flex",
-                alignItems: "center",
-                borderRadius: token.borderRadiusSM,
-              }}
+              style={{ background: "transparent", border: "none", cursor: "pointer", padding: 4, display: "flex" }}
             >
               <img src="/logo.png" alt="Logo" style={{ height: 36, width: 36, borderRadius: 8 }} />
             </button>
+            <div style={{ flex: 1, minWidth: 0, display: "flex" }}>
+              <FileSearch />
+            </div>
             {UserAvatar}
-          </>
+          </Flex>
         ) : (
           <>
             <Flex style={{ flex: 1 }} align="center" gap={12}>
@@ -336,64 +310,6 @@ export default function NavHeader() {
         )}
       </Header>
 
-      {/* Mobile Drawer */}
-      <Drawer
-        title={
-          <Flex vertical>
-            <Text strong>{displayName || email}</Text>
-            {displayName && (
-              <Text type="secondary" style={{ fontSize: 12 }}>
-                {email}
-              </Text>
-            )}
-          </Flex>
-        }
-        placement="left"
-        open={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-        size={240}
-        styles={{ body: { padding: 0 } }}
-      >
-        <div style={{ paddingTop: 8 }}>
-          <WorkspaceSelector compact />
-        </div>
-        <div style={{ padding: "12px 16px" }}>
-          <FileSearch onNavigate={() => setDrawerOpen(false)} />
-        </div>
-        <div style={{ padding: "16px 16px 0" }}>
-          <Button
-            block
-            icon={<QuestionCircleOutlined />}
-            style={{ marginBottom: 12 }}
-            onClick={() => {
-              setDrawerOpen(false);
-              navigate({ to: "/help" });
-            }}
-          >
-            {t("nav.help")}
-          </Button>
-          <Flex gap={8} style={{ marginBottom: 16 }}>
-            {ThemeToggle}
-            <Text type="secondary" style={{ lineHeight: "32px", fontSize: 13 }}>
-              {isDark ? t("nav.darkMode") : t("nav.lightMode")}
-            </Text>
-          </Flex>
-          <Flex gap={8} style={{ marginBottom: 16 }}>
-            <LanguageSwitcher />
-          </Flex>
-          <Button
-            block
-            danger
-            icon={<LogoutOutlined />}
-            onClick={() => {
-              setDrawerOpen(false);
-              keycloak.logout();
-            }}
-          >
-            {t("nav.logout")}
-          </Button>
-        </div>
-      </Drawer>
       {!isMobile && <AppTour open={tourOpen} onClose={() => setTourOpen(false)} />}
     </>
   );

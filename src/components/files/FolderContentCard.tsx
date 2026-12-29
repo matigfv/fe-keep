@@ -181,20 +181,27 @@ export default function FolderContentCard({
           >
             <div
               style={{
-                height: 72,
+                width: 56,
+                height: 56,
+                margin: "24px auto 12px",
+                borderRadius: token.borderRadiusLG,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                fontSize: 44,
-                marginTop: 16,
+                fontSize: 28,
                 color: isFolder ? (folderColor ?? token.colorTextSecondary) : token.colorTextSecondary,
+                background: "color-mix(in srgb, currentColor 14%, transparent)",
               }}
             >
               {isFolder ? folderIcon : fileTypeIcon}
             </div>
-            <Typography.Text strong ellipsis={{ tooltip: node.name }} style={{ display: "block", marginTop: 8 }}>
+            <Typography.Paragraph
+              strong
+              ellipsis={{ rows: 2, tooltip: node.name }}
+              style={{ marginBottom: 4, minHeight: "3em", lineHeight: 1.5, wordBreak: "break-word" }}
+            >
               {node.name}
-            </Typography.Text>
+            </Typography.Paragraph>
             <Typography.Text type="secondary" style={{ display: "block", fontSize: 12 }}>
               {isFolder
                 ? new Date(node.metadata.lastModified).toLocaleDateString(i18n.language, {

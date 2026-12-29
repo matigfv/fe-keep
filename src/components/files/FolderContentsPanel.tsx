@@ -1,5 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { App as AntdApp, Breadcrumb, Button, Dropdown, Empty, Flex, Grid, Segmented, Spin, Typography, theme, type MenuProps, FloatButton } from "antd";
+import MenuOutlined from "@ant-design/icons/MenuOutlined";
+import ArrowLeftOutlined from "@ant-design/icons/ArrowLeftOutlined";
 import UploadOutlined from "@ant-design/icons/UploadOutlined";
 import LoadError from "../LoadError";
 import { isTouchDevice } from "../../utils/isTouchDevice";
@@ -217,10 +219,18 @@ export default function FolderContentsPanel({
   return (
     <>
       <div style={{ marginBottom: 16 }}>
-        {!isSmartView && ancestors.length > 0 && <Breadcrumb items={breadcrumbItems} />}
+        {!isMobile && !isSmartView && ancestors.length > 0 && <Breadcrumb items={breadcrumbItems} />}
         <Flex align="center" gap={8}>
           {onOpenTree && (
-            <Button icon={<FolderOutlined />} aria-label={t("files.folders")} onClick={onOpenTree} />
+            <Button icon={<MenuOutlined />} aria-label={t("files.folders")} onClick={onOpenTree} />
+          )}
+          {isMobile && !isSmartView && ancestors.length > 0 && (
+            <Button
+              type="text"
+              icon={<ArrowLeftOutlined />}
+              aria-label={t("files.back")}
+              onClick={() => goToFolder(ancestors.at(-2)?.id ?? ROOT_FOLDER_ID)}
+            />
           )}
           <Typography.Title level={3} ellipsis style={{ margin: 0 }}>
             {isSmartView ? title : (ancestors.at(-1)?.name ?? t("files.homeTitle"))}
@@ -253,23 +263,47 @@ export default function FolderContentsPanel({
         </Flex>
       )}
       <Flex align="center" justify="space-between" gap={8} style={{ marginBottom: 16 }}>
-        <Flex align="center" gap={8}>
-          <Segmented
-            value={sortField}
-            onChange={(value) => setSortField(value as SortField)}
-            options={[
-              { label: t("files.sortName"), value: "name" },
-              { label: t("files.sortSize"), value: "size" },
-              { label: t("files.sortDate"), value: "date" },
-            ]}
-          />
-          <Button
-            type="text"
-            aria-label={t(sortDirection === "asc" ? "files.sortAscending" : "files.sortDescending")}
-            icon={sortDirection === "asc" ? <SortAscendingOutlined /> : <SortDescendingOutlined />}
-            onClick={() => setSortDirection((d) => (d === "asc" ? "desc" : "asc"))}
-          />
-        </Flex>
+        {isMobile ? (
+          <Dropdown
+            trigger={["click"]}
+            menu={{
+              selectedKeys: [sortField],
+              items: [
+                { key: "name", label: t("files.sortName") },
+                { key: "size", label: t("files.sortSize") },
+                { key: "date", label: t("files.sortDate") },
+                { type: "divider" },
+                { key: "direction", label: t(sortDirection === "asc" ? "files.sortDescending" : "files.sortAscending") },
+              ],
+              onClick: ({ key }) => {
+                if (key === "direction") setSortDirection((d) => (d === "asc" ? "desc" : "asc"));
+                else setSortField(key as SortField);
+              },
+            }}
+          >
+            <Button icon={sortDirection === "asc" ? <SortAscendingOutlined /> : <SortDescendingOutlined />}>
+              {t({ name: "files.sortName", size: "files.sortSize", date: "files.sortDate" }[sortField])}
+            </Button>
+          </Dropdown>
+        ) : (
+          <Flex align="center" gap={8}>
+            <Segmented
+              value={sortField}
+              onChange={(value) => setSortField(value as SortField)}
+              options={[
+                { label: t("files.sortName"), value: "name" },
+                { label: t("files.sortSize"), value: "size" },
+                { label: t("files.sortDate"), value: "date" },
+              ]}
+            />
+            <Button
+              type="text"
+              aria-label={t(sortDirection === "asc" ? "files.sortAscending" : "files.sortDescending")}
+              icon={sortDirection === "asc" ? <SortAscendingOutlined /> : <SortDescendingOutlined />}
+              onClick={() => setSortDirection((d) => (d === "asc" ? "desc" : "asc"))}
+            />
+          </Flex>
+        )}
         <div ref={(el) => registerRef("viewToggle", el)}>
           <Segmented
             value={viewMode}

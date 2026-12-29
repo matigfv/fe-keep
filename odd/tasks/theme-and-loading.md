@@ -13,3 +13,6 @@ Evidence: tsc, eslint, vitest 182/182. Not checked visually.
 
 - [x] T4 Fix settings crash on null members (test first) and visual redesign (cards, sidebar, header, mobile)
 Evidence: RED then GREEN on settings test; tsc, eslint, vitest 183/183; checked in browser desktop and 375px.
+
+- [x] T5 Critique follow-up: two-line names, mobile header search, 44px touch controls, theme follows system, tinted icons, mobile title row, sort menu, footer to Help, header drawer removed
+Evidence: tsc, eslint, vitest 183/183; checked in browser at 375px and 1280px.
