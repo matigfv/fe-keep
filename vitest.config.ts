@@ -5,6 +5,7 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: "jsdom",
+    environmentOptions: { jsdom: { url: "http://localhost:8080" } },
     globals: true,
     setupFiles: ["./tests/setup.ts"],
     testTimeout: 15000,
