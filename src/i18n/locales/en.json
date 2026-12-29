@@ -177,7 +177,10 @@
     "bulkPurgeConfirmTitle": "Permanently delete {{count}} item(s)?",
     "emptyFolderHintTouch": "Tap the upload button to add content",
     "homeTitle": "Home",
-    "back": "Back"
+    "back": "Back",
+    "recent": {
+      "title": "Recently opened"
+    }
   },
   "common": {
     "loading": "Loading...",

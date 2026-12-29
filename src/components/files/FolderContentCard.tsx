@@ -9,6 +9,7 @@ import { shareAbbreviation } from "../../utils/shareAbbreviation";
 import { getFolderIcon } from "../../utils/folderCustomization";
 import type { FileSystemNode } from "../../models/FileSystemNode";
 import { useFolderContentActions } from "../../hooks/useFolderContentActions";
+import { useThumbnail } from "../../hooks/useThumbnail";
 import ItemActionsButton from "./ItemActionsButton";
 import FileActivityModal from "./FileActivityModal";
 import FilePreviewModal from "./FilePreviewModal";
@@ -57,6 +58,7 @@ export default function FolderContentCard({
   } = useFolderContentActions(node, { selectionActive, onToggleSelect });
   const folderIcon = getFolderIcon(node.metadata.folderIcon);
   const folderColor = node.metadata.folderColor;
+  const thumbnail = useThumbnail(node);
 
   return (
     <>
@@ -179,22 +181,39 @@ export default function FolderContentCard({
             styles={{ body: { padding: 12 } }}
             onClick={handleActivate}
           >
-            <div
-              style={{
-                width: 56,
-                height: 56,
-                margin: "24px auto 12px",
-                borderRadius: token.borderRadiusLG,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: 28,
-                color: isFolder ? (folderColor ?? token.colorTextSecondary) : token.colorTextSecondary,
-                background: "color-mix(in srgb, currentColor 14%, transparent)",
-              }}
-            >
-              {isFolder ? folderIcon : fileTypeIcon}
-            </div>
+            {thumbnail ? (
+              <img
+                src={thumbnail}
+                alt=""
+                style={{
+                  display: "block",
+                  width: "100%",
+                  height: 92,
+                  marginBottom: 12,
+                  objectFit: "cover",
+                  objectPosition: "top",
+                  borderRadius: token.borderRadiusLG,
+                  background: "#fff",
+                }}
+              />
+            ) : (
+              <div
+                style={{
+                  width: 56,
+                  height: 56,
+                  margin: "24px auto 12px",
+                  borderRadius: token.borderRadiusLG,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: 28,
+                  color: isFolder ? (folderColor ?? token.colorTextSecondary) : token.colorTextSecondary,
+                  background: "color-mix(in srgb, currentColor 14%, transparent)",
+                }}
+              >
+                {isFolder ? folderIcon : fileTypeIcon}
+              </div>
+            )}
             <Typography.Paragraph
               strong
               ellipsis={{ rows: 2, tooltip: node.name }}

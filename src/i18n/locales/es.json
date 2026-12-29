@@ -177,7 +177,10 @@
     "bulkPurgeConfirmTitle": "¿Eliminar {{count}} elemento(s) permanentemente?",
     "emptyFolderHintTouch": "Tocá el botón de subir para agregar contenido",
     "homeTitle": "Inicio",
-    "back": "Volver"
+    "back": "Volver",
+    "recent": {
+      "title": "Abiertos hace poco"
+    }
   },
   "common": {
     "loading": "Cargando...",

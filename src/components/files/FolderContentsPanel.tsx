@@ -26,6 +26,7 @@ import { useUploadQueue } from "../../uploads/UploadQueueContext";
 import { useTourRefs } from "../../tour/TourRefsContext";
 import { describeBulkFailures } from "../../utils/describeBulkFailures";
 import { FileSystemNodeType, type FileSystemNode } from "../../models/FileSystemNode";
+import RecentFiles from "./RecentFiles";
 import FolderContentCard from "./FolderContentCard";
 import FolderContentRow from "./FolderContentRow";
 import CreateFolderModal from "./CreateFolderModal";
@@ -332,6 +333,7 @@ export default function FolderContentsPanel({
         trigger={isSmartView ? [] : ["contextMenu"]}
       >
         <div style={{ flex: 1, minHeight: "60vh", paddingBottom: isMobile ? 88 : 0 }}>
+          {!isSmartView && folderId === ROOT_FOLDER_ID && <RecentFiles />}
           {(isSmartView ? isLoading : isTreeLoading) ? (
             <Flex align="center" justify="center" style={{ minHeight: "50vh" }}>
               <Spin />
