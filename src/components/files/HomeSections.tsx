@@ -5,22 +5,20 @@ import { useFolderContentActions } from "../../hooks/useFolderContentActions";
 import { useRecentFiles } from "../../hooks/useRecentFiles";
 import { useThumbnail } from "../../hooks/useThumbnail";
 import type { FileSystemNode } from "../../models/FileSystemNode";
-import { getExpiry } from "../../utils/expiry";
 import { isPreviewableContentType } from "../../utils/filePreview";
+import ExpiryTag from "./ExpiryTag";
 import FilePreviewModal from "./FilePreviewModal";
 
 const RECENT_SHOWN = 6;
 const ignore = () => {};
 
 function HomeFile({ node }: { node: FileSystemNode }) {
-  const { t, i18n } = useTranslation();
   const { token } = theme.useToken();
   const thumbnail = useThumbnail(node);
   const { fileTypeIcon, handleActivate, handleDownload, previewing, setPreviewing } = useFolderContentActions(node, {
     selectionActive: false,
     onToggleSelect: ignore,
   });
-  const expiry = getExpiry(node.metadata.expiresOn, i18n.language);
   const previewable = isPreviewableContentType(node.name, node.metadata.contentType);
 
   return (
@@ -47,11 +45,7 @@ function HomeFile({ node }: { node: FileSystemNode }) {
             <Typography.Text ellipsis={{ tooltip: node.name }} style={{ display: "block" }}>
               {node.name}
             </Typography.Text>
-            {expiry && (
-              <Typography.Text type={expiry.expired ? "danger" : "warning"} style={{ fontSize: 12 }}>
-                {t(expiry.key, { date: expiry.date })}
-              </Typography.Text>
-            )}
+            <ExpiryTag expiresOn={node.metadata.expiresOn} />
           </div>
         </Flex>
       </Card>

@@ -2,19 +2,23 @@ import { describe, it, expect } from "vitest";
 import { getExpiry } from "../src/utils/expiry";
 
 const today = new Date(2026, 11, 29, 18, 0);
+const color = (date: string) => getExpiry(date, "en", today)?.color;
 
 describe("getExpiry", () => {
-  it("flags past dates as expired", () => {
-    expect(getExpiry("2026-12-28", "en", today)?.expired).toBe(true);
+  it("is red once the date has passed", () => {
+    expect(color("2026-12-28")).toBe("error");
   });
 
-  it("warns inside the window, including today", () => {
-    expect(getExpiry("2026-12-29", "en", today)?.expired).toBe(false);
-    expect(getExpiry("2027-02-27", "en", today)).not.toBeNull();
+  it("is a warning from today up to 60 days ahead", () => {
+    expect(color("2026-12-29")).toBe("warning");
+    expect(color("2027-02-27")).toBe("warning");
   });
 
-  it("ignores missing and far dates", () => {
+  it("still shows far dates, without alarm", () => {
+    expect(color("2027-02-28")).toBe("default");
+  });
+
+  it("ignores files without a date", () => {
     expect(getExpiry(null, "en", today)).toBeNull();
-    expect(getExpiry("2027-02-28", "en", today)).toBeNull();
   });
 });

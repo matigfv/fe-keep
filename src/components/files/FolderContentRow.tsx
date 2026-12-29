@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import StarFilled from "@ant-design/icons/StarFilled";
 import StarOutlined from "@ant-design/icons/StarOutlined";
 import UsergroupAddOutlined from "@ant-design/icons/UsergroupAddOutlined";
+import ExpiryTag from "./ExpiryTag";
 import { formatFileSize } from "../../utils/formatFileSize";
 import { shareAbbreviation } from "../../utils/shareAbbreviation";
 import { getFolderIcon } from "../../utils/folderCustomization";
@@ -132,6 +133,7 @@ export default function FolderContentRow({
             <Text style={{ flex: 1, minWidth: 0 }} ellipsis={{ tooltip: node.name }}>
               {node.name}
             </Text>
+            <ExpiryTag expiresOn={node.metadata.expiresOn} />
             {node.shareWith && node.shareWith.length > 0 && (
               <div onClick={(e) => e.stopPropagation()}>
                 <Avatar.Group>
