@@ -1,3 +1,4 @@
+import LoadError from "../LoadError";
 import { useMemo, useRef } from "react";
 import { Button, Flex, Spin, Tooltip, Tree, type TreeDataNode } from "antd";
 import FolderOutlined from "@ant-design/icons/FolderOutlined";
@@ -49,7 +50,7 @@ export default function FolderTreeSidebar({ activeFolderId, onNavigate }: Folder
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
-  const { data: tree = [], isLoading } = useFileSystemTree();
+  const { data: tree = [], isLoading, isLoadingError, retry } = useFileSystemTree();
   const { moveIfValid } = useMoveNode();
   const { runUploads } = useUploadQueue();
   const { registerRef } = useTourRefs();
@@ -131,6 +132,8 @@ export default function FolderTreeSidebar({ activeFolderId, onNavigate }: Folder
         <Flex justify="center" style={{ padding: 16 }}>
           <Spin />
         </Flex>
+      ) : isLoadingError ? (
+        <LoadError onRetry={retry} />
       ) : (
         <Tree
           treeData={treeData}

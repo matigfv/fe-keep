@@ -14,13 +14,14 @@ export const Route = createFileRoute("/recent")({
 
 function RouteComponent() {
   const { t } = useTranslation();
-  const { data: nodes = [], isLoading } = useRecentFiles();
+  const { data: nodes = [], isLoading, isLoadingError, retry } = useRecentFiles();
 
   return (
     <SmartFileListExplorer
       nodes={nodes}
       title={t("files.recentTitle")}
       isLoading={isLoading}
+      onRetry={isLoadingError ? retry : undefined}
       emptyDescription={t("files.emptyRecent")}
     />
   );

@@ -14,7 +14,7 @@ export const Route = createFileRoute("/trash")({
 
 function RouteComponent() {
   const { t } = useTranslation();
-  const { data: nodes = [], isLoading } = useTrash();
+  const { data: nodes = [], isLoading, isLoadingError, retry } = useTrash();
 
-  return <TrashExplorer nodes={nodes} title={t("files.trashTitle")} isLoading={isLoading} />;
+  return <TrashExplorer nodes={nodes} title={t("files.trashTitle")} isLoading={isLoading} onRetry={isLoadingError ? retry : undefined} />;
 }

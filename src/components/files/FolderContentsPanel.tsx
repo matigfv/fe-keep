@@ -1,5 +1,8 @@
-import { useMemo, useRef, useState, type MouseEvent } from "react";
-import { App as AntdApp, Breadcrumb, Button, Col, Dropdown, Empty, Flex, Grid, Segmented, Space, Spin, Typography, theme, type MenuProps } from "antd";
+import { useMemo, useRef, useState } from "react";
+import { App as AntdApp, Breadcrumb, Button, Dropdown, Empty, Flex, Grid, Segmented, Spin, Typography, theme, type MenuProps, FloatButton } from "antd";
+import UploadOutlined from "@ant-design/icons/UploadOutlined";
+import LoadError from "../LoadError";
+import { isTouchDevice } from "../../utils/isTouchDevice";
 import { useNavigate } from "@tanstack/react-router";
 import FolderAddOutlined from "@ant-design/icons/FolderAddOutlined";
 import DownloadOutlined from "@ant-design/icons/DownloadOutlined";
@@ -36,6 +39,8 @@ interface FolderContentsPanelProps {
   nodes?: FileSystemNode[];
   title?: string;
   isLoading?: boolean;
+  /** Set only when an explicit (smart view) list failed to load. */
+  onRetry?: () => void;
   emptyDescription?: string;
 }
 
@@ -64,6 +69,7 @@ export default function FolderContentsPanel({
   nodes: explicitNodes,
   title,
   isLoading,
+  onRetry,
   emptyDescription,
 }: FolderContentsPanelProps) {
   const navigate = useNavigate();
@@ -75,7 +81,7 @@ export default function FolderContentsPanel({
   const contextMenuItems: MenuProps["items"] = [
     { key: "create-folder", label: t("files.createFolder"), icon: <FolderAddOutlined /> },
   ];
-  const { data: tree = [], isLoading: isTreeLoading } = useFileSystemTree();
+  const { data: tree = [], isLoading: isTreeLoading, isLoadingError: isTreeError, retry: retryTree } = useFileSystemTree();
   const [creatingFolder, setCreatingFolder] = useState(false);
   const [movingSelection, setMovingSelection] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -182,14 +188,6 @@ export default function FolderContentsPanel({
     await runUploads(folderId, fileList, t);
   };
 
-  // En mobile no hay drag&drop ni menú contextual accesible: tocar el fondo
-  // del panel (fuera de una tarjeta) dispara directamente el selector de archivos.
-  const handleEmptyAreaTap = (e: MouseEvent<HTMLDivElement>) => {
-    if (!isMobile || isSmartView) return;
-    if ((e.target as HTMLElement).closest(".ant-card")) return;
-    uploadInputRef.current?.click();
-  };
-
   const ancestors = useMemo(() => {
     if (isSmartView || folderId === ROOT_FOLDER_ID) return [];
     // Busca desde los hijos de la raíz: el nodo raíz ya se muestra como el
@@ -198,6 +196,8 @@ export default function FolderContentsPanel({
   }, [tree, folderId, isSmartView]);
 
   const goToFolder = (id: string) => navigate({ to: "/files/$folderId", params: { folderId: id } });
+
+  const retryLoad = isSmartView ? onRetry : isTreeError ? retryTree : undefined;
 
   const breadcrumbItems = [
     { title: <a onClick={() => goToFolder(ROOT_FOLDER_ID)}>{tree[0]?.name}</a> },
@@ -290,11 +290,13 @@ export default function FolderContentsPanel({
         menu={{ items: contextMenuItems, onClick: () => setCreatingFolder(true) }}
         trigger={isSmartView ? [] : ["contextMenu"]}
       >
-        <div style={{ flex: 1, minHeight: "60vh" }} onClick={handleEmptyAreaTap}>
+        <div style={{ flex: 1, minHeight: "60vh" }}>
           {(isSmartView ? isLoading : isTreeLoading) ? (
             <Flex align="center" justify="center" style={{ minHeight: "50vh" }}>
               <Spin />
             </Flex>
+          ) : retryLoad ? (
+            <LoadError onRetry={retryLoad} />
           ) : rows.length === 0 ? (
             <Flex vertical align="center" justify="center" style={{ minHeight: "50vh" }}>
               <Empty
@@ -306,7 +308,7 @@ export default function FolderContentsPanel({
                     <Flex vertical gap={4} align="center">
                       <Text>{t("files.emptyFolderTitle")}</Text>
                       <Text type="secondary" style={{ fontSize: 13 }}>
-                        {t("files.emptyFolderHint")}
+                        {t(isTouchDevice ? "files.emptyFolderHintTouch" : "files.emptyFolderHint")}
                       </Text>
                     </Flex>
                   )
@@ -314,26 +316,24 @@ export default function FolderContentsPanel({
               />
             </Flex>
           ) : viewMode === "grid" ? (
-            <Space wrap style={isMobile ? { width: "100%", justifyContent: "center" } : undefined}>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: isMobile ? "repeat(2, minmax(0, 1fr))" : "repeat(auto-fill, 240px)",
+                gap: isMobile ? 12 : 16,
+              }}
+            >
               {rows.map((node, index) => (
-                <Col
-                  xs={24}
-                  sm={12}
-                  lg={8}
-                  key={node.id}
-                  style={{ marginBottom: 16, animationDelay: `${(index + 2) * 80}ms` }}
-                  className="fade-in-up"
-                >
+                <div key={node.id} style={{ minWidth: 0, animationDelay: `${(index + 2) * 80}ms` }} className="fade-in-up">
                   <FolderContentCard
-                    key={node.id}
                     node={node}
                     selected={selectedIds.has(node.id)}
                     selectionActive={selectedIds.size > 0}
                     onToggleSelect={toggleSelect}
                   />
-                </Col>
+                </div>
               ))}
-            </Space>
+            </div>
           ) : (
             <Flex vertical gap={4}>
               {!isMobile && (
@@ -367,6 +367,14 @@ export default function FolderContentsPanel({
           )}
         </div>
       </Dropdown>
+      {!isSmartView && isMobile && (
+        <FloatButton
+          type="primary"
+          icon={<UploadOutlined />}
+          aria-label={t("files.uploadFile")}
+          onClick={() => uploadInputRef.current?.click()}
+        />
+      )}
       {!isSmartView && (
         <CreateFolderModal
           folderId={folderId}

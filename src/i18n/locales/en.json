@@ -9,7 +9,8 @@
     "logout": "Log out",
     "search": "Search files and folders",
     "noResults": "No results",
-    "language": "Language"
+    "language": "Language",
+    "account": "Account"
   },
   "files": {
     "preview": "Preview",
@@ -170,14 +171,19 @@
         "SHARED": "{{email}} shared",
         "UNSHARED": "{{email}} unshared"
       }
-    }
+    },
+    "loadFailed": "Couldn't load. Check your connection.",
+    "moreActions": "More actions",
+    "bulkPurgeConfirmTitle": "Permanently delete {{count}} item(s)?",
+    "emptyFolderHintTouch": "Tap the upload button to add content"
   },
   "common": {
     "loading": "Loading...",
     "forbiddenSubtitle": "You don't have permission to access this application.",
     "forbiddenRetry": "Retry",
     "notFoundSubtitle": "The page you're looking for doesn't exist.",
-    "notFoundBackHome": "Back to home"
+    "notFoundBackHome": "Back to home",
+    "retry": "Retry"
   },
   "workspace": {
     "activeLabel": "Active workspace",

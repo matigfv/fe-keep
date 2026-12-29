@@ -5,6 +5,7 @@ import LeftOutlined from "@ant-design/icons/LeftOutlined";
 import { useTranslation } from "react-i18next";
 import { useFolderSubtree } from "../../hooks/useFolderSubtree";
 import type { FileSystemNode } from "../../models/FileSystemNode";
+import LoadError from "../LoadError";
 import SharedNodeRow from "./SharedNodeRow";
 
 const { Title } = Typography;
@@ -22,7 +23,7 @@ interface SharedFolderBrowserProps {
  */
 export default function SharedFolderBrowser({ nodeId }: SharedFolderBrowserProps) {
   const { t } = useTranslation();
-  const { data: root, isLoading } = useFolderSubtree(nodeId);
+  const { data: root, isLoading, isLoadingError, refetch } = useFolderSubtree(nodeId);
   const [pathStack, setPathStack] = useState<FileSystemNode[]>([]);
 
   const currentNode = pathStack.length > 0 ? pathStack[pathStack.length - 1] : root;
@@ -38,6 +39,10 @@ export default function SharedFolderBrowser({ nodeId }: SharedFolderBrowserProps
         <Spin />
       </Flex>
     );
+  }
+
+  if (isLoadingError) {
+    return <LoadError onRetry={() => void refetch()} />;
   }
 
   if (!root) {

@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import type { FileSystemNode } from "../../models/FileSystemNode";
 import { useRestoreNode, usePurgeNode } from "../../hooks/useTrash";
 import { describeBulkFailures } from "../../utils/describeBulkFailures";
+import LoadError from "../LoadError";
 import TrashContentRow from "./TrashContentRow";
 
 const { Text } = Typography;
@@ -15,9 +16,10 @@ interface TrashContentsPanelProps {
   nodes: FileSystemNode[];
   title: string;
   isLoading?: boolean;
+  onRetry?: () => void;
 }
 
-export default function TrashContentsPanel({ nodes, title, isLoading }: TrashContentsPanelProps) {
+export default function TrashContentsPanel({ nodes, title, isLoading, onRetry }: TrashContentsPanelProps) {
   const { t } = useTranslation();
   const { token } = theme.useToken();
   const { message, notification } = AntdApp.useApp();
@@ -115,7 +117,7 @@ export default function TrashContentsPanel({ nodes, title, isLoading }: TrashCon
             {t("files.restore")}
           </Button>
           <Popconfirm
-            title={t("files.emptyTrashConfirmTitle")}
+            title={t("files.bulkPurgeConfirmTitle", { count: selectedNodes.length })}
             description={t("files.purgeConfirmDescription")}
             onConfirm={handleBulkPurge}
             okText={t("files.purgeConfirmOk")}
@@ -134,6 +136,8 @@ export default function TrashContentsPanel({ nodes, title, isLoading }: TrashCon
           <Flex align="center" justify="center" style={{ minHeight: "50vh" }}>
             <Spin />
           </Flex>
+        ) : onRetry ? (
+          <LoadError onRetry={onRetry} />
         ) : rows.length === 0 ? (
           <Flex vertical align="center" justify="center" style={{ minHeight: "50vh" }}>
             <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={<Text>{t("files.emptyTrash")}</Text>} />

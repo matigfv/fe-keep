@@ -9,6 +9,8 @@ import { useContext, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { AuthContext } from "./auth/AuthContext";
 import { useKeycloak } from "@react-keycloak/web";
 import esES from "antd/locale/es_ES";
+import enUS from "antd/locale/en_US";
+import { useTranslation } from "react-i18next";
 import { ThemeProvider } from "./theme/ThemeProvider";
 import { useTheme } from "./theme/ThemeContext";
 import { useCurrentUser } from "./hooks/useCurrentUser";
@@ -101,6 +103,7 @@ function RouterWithAuth() {
 
 function ThemedApp() {
   const { isDark } = useTheme();
+  const { i18n } = useTranslation();
 
   const themeConfig = useMemo(
     () => ({
@@ -116,7 +119,7 @@ function ThemedApp() {
   );
 
   return (
-    <ConfigProvider locale={esES} theme={themeConfig}>
+    <ConfigProvider locale={i18n.language.startsWith("en") ? enUS : esES} theme={themeConfig}>
       <AntdApp>
         <AxiosInterceptorProvider>
           <QueryClientProvider client={queryClient}>

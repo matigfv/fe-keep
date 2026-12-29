@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Empty, Flex, Spin, Typography } from "antd";
 import { useTranslation } from "react-i18next";
+import LoadError from "../components/LoadError";
 import SharedNodeRow from "../components/files/SharedNodeRow";
 import { useSharedWithMe } from "../hooks/useSharedWithMe";
 import type { FileSystemNode } from "../models/FileSystemNode";
@@ -19,7 +20,7 @@ export const Route = createFileRoute("/shared-with-me")({
 function RouteComponent() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { data: nodes = [], isLoading } = useSharedWithMe();
+  const { data: nodes = [], isLoading, isLoadingError, refetch } = useSharedWithMe();
 
   const handleOpenFolder = (node: FileSystemNode) => {
     void navigate({ to: "/shared/$nodeId", params: { nodeId: node.id } });
@@ -34,6 +35,8 @@ function RouteComponent() {
         <Flex align="center" justify="center" style={{ minHeight: "50vh" }}>
           <Spin />
         </Flex>
+      ) : isLoadingError ? (
+        <LoadError onRetry={() => void refetch()} />
       ) : nodes.length === 0 ? (
         <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t("files.sharedWithMe.empty")} />
       ) : (

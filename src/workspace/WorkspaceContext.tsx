@@ -6,6 +6,8 @@ export interface WorkspaceContextValue {
   workspaces: Workspace[];
   setCurrentWorkspace: (workspaceId: number) => void;
   isLoading: boolean;
+  isError?: boolean;
+  refetch?: () => void;
 }
 
 export const WorkspaceContext = createContext<WorkspaceContextValue>({

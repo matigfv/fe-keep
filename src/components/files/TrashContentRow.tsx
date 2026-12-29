@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { App as AntdApp, Button, Checkbox, Flex, Popconfirm, Tooltip, Typography, theme } from "antd";
+import { App as AntdApp, Button, Checkbox, Flex, Popconfirm, Tooltip, Typography, theme, Grid } from "antd";
+import { isTouchDevice } from "../../utils/isTouchDevice";
 import { useTranslation } from "react-i18next";
 import FolderOutlined from "@ant-design/icons/FolderOutlined";
 import RollbackOutlined from "@ant-design/icons/RollbackOutlined";
@@ -41,6 +42,8 @@ export default function TrashContentRow({ node, selected, selectionActive, onTog
     });
   };
 
+  const isNarrow = Grid.useBreakpoint().md === false;
+
   return (
     <Flex
       align="center"
@@ -57,7 +60,7 @@ export default function TrashContentRow({ node, selected, selectionActive, onTog
     >
       <Checkbox
         checked={selected}
-        style={{ opacity: selected || selectionActive || hovering ? 1 : 0 }}
+        style={{ opacity: selected || selectionActive || hovering || isTouchDevice ? 1 : 0 }}
         onChange={() => onToggleSelect(node.id)}
       />
       <div style={{ fontSize: 20, width: 24, display: "flex", justifyContent: "center" }}>
@@ -66,17 +69,20 @@ export default function TrashContentRow({ node, selected, selectionActive, onTog
       <Text style={{ flex: 1, minWidth: 0 }} ellipsis={{ tooltip: node.name }}>
         {node.name}
       </Text>
-      <Text type="secondary" style={{ width: 90, textAlign: "right", flexShrink: 0 }}>
-        {isFolder ? "—" : formatFileSize(node.metadata.size ?? 0)}
-      </Text>
+      {!isNarrow && (
+        <Text type="secondary" style={{ width: 90, textAlign: "right", flexShrink: 0 }}>
+          {isFolder ? "—" : formatFileSize(node.metadata.size ?? 0)}
+        </Text>
+      )}
       <Tooltip title={t("files.restore")}>
         <Button
           icon={<RollbackOutlined />}
           loading={restoreMutation.isPending}
           onClick={handleRestore}
+          aria-label={t("files.restore")}
           style={{ flexShrink: 0 }}
         >
-          {t("files.restore")}
+          {isNarrow ? null : t("files.restore")}
         </Button>
       </Tooltip>
       <Popconfirm

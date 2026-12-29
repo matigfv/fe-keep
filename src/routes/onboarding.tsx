@@ -97,7 +97,7 @@ function RouteComponent() {
             margin: 20,
             paddingInline: 20,
             maxWidth: 900,
-            animation: "onboarding-card-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)",
+            animation: "onboarding-card-in 0.35s cubic-bezier(0.23, 1, 0.32, 1)",
           }}
         >
           {currentStep > 0 && (

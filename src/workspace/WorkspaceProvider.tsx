@@ -9,7 +9,7 @@ interface WorkspaceProviderProps {
 }
 
 export function WorkspaceProvider({ children }: WorkspaceProviderProps) {
-  const { data: workspaces = [], isLoading: loadingWorkspaces } = useWorkspaces();
+  const { data: workspaces = [], isLoading: loadingWorkspaces, isLoadingError: isError, refetch } = useWorkspaces();
   const { data: defaultWorkspaceSetting, isLoading: loadingDefault } =
     useUserDefault("DEFAULT_WORKSPACE");
   const { mutate: setDefaultWorkspace } = useSetUserDefault();
@@ -50,8 +50,10 @@ export function WorkspaceProvider({ children }: WorkspaceProviderProps) {
       workspaces,
       setCurrentWorkspace,
       isLoading,
+      isError,
+      refetch,
     }),
-    [currentWorkspace, workspaces, setCurrentWorkspace, isLoading],
+    [currentWorkspace, workspaces, setCurrentWorkspace, isLoading, isError, refetch],
   );
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;

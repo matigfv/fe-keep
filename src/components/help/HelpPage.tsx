@@ -63,7 +63,7 @@ function HelpParagraphRenderer({ paragraph, tipLabel }: { paragraph: HelpParagra
           padding: "12px 16px",
           borderRadius: 8,
           background: token.colorPrimaryBg,
-          borderLeft: `3px solid ${token.colorPrimary}`,
+          border: `1px solid ${token.colorPrimaryBorder}`,
           marginBottom: 16,
         }}
       >

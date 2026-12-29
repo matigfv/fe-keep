@@ -51,9 +51,14 @@ interface ProfileMenuItemProps {
 function ProfileMenuItem({ icon, label, onClick, danger }: ProfileMenuItemProps) {
   const { token } = theme.useToken();
   return (
-    <div
+    <button
+      type="button"
       onClick={onClick}
       style={{
+        width: "100%",
+        border: "none",
+        background: "transparent",
+        font: "inherit",
         display: "flex",
         alignItems: "center",
         gap: 10,
@@ -71,16 +76,20 @@ function ProfileMenuItem({ icon, label, onClick, danger }: ProfileMenuItemProps)
     >
       <span style={{ fontSize: 15, display: "flex" }}>{icon}</span>
       <Text style={{ fontSize: 13, color: "inherit" }}>{label}</Text>
-    </div>
+    </button>
   );
 }
 
 function ProfileTile({ icon, label, onClick }: Omit<ProfileMenuItemProps, "danger">) {
   const { token } = theme.useToken();
   return (
-    <div
+    <button
+      type="button"
       onClick={onClick}
       style={{
+        border: "none",
+        background: "transparent",
+        font: "inherit",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
@@ -102,7 +111,7 @@ function ProfileTile({ icon, label, onClick }: Omit<ProfileMenuItemProps, "dange
     >
       <span style={{ fontSize: 20, display: "flex" }}>{icon}</span>
       <Text style={{ fontSize: 11 }}>{label}</Text>
-    </div>
+    </button>
   );
 }
 
@@ -234,11 +243,17 @@ export default function NavHeader() {
       onOpenChange={setProfileOpen}
       styles={{ root: { marginTop: 8 }, content: { padding: 0 } }}
     >
-      <Avatar
-        size={36}
-        icon={<UserOutlined />}
-        style={{ backgroundColor: token.colorPrimary, flexShrink: 0, cursor: "pointer" }}
-      />
+      <button
+        type="button"
+        aria-label={t("nav.account")}
+        style={{ border: "none", background: "transparent", padding: 0, borderRadius: "50%", cursor: "pointer", display: "flex" }}
+      >
+        <Avatar
+          size={36}
+          icon={<UserOutlined />}
+          style={{ backgroundColor: token.colorPrimary, flexShrink: 0, cursor: "pointer" }}
+        />
+      </button>
     </Popover>
   );
 

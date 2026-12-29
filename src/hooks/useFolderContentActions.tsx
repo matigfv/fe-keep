@@ -21,12 +21,12 @@ import { useRevokeShare } from "./useRevokeShare";
 import { useToggleFavorite } from "./useFavorites";
 import { SharePermission } from "../models/FileShare";
 import { isPreviewableContentType } from "../utils/filePreview";
+import { isTouchDevice } from "../utils/isTouchDevice";
 import { getFileTypeIcon } from "../utils/getFileTypeIcon";
 
 // "api-movements", con "s" — tiene que coincidir exacto con el nombre real de la app (así se
 // llama en Keycloak/AppFileShare), si no el share nunca matchea del lado de api-keep.
 const LONG_PRESS_MS = 450;
-const isTouchDevice = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
 
 const SHARE_TARGETS =[
   { key: "api-movements", label: "api-movements" },

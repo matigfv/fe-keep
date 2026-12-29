@@ -14,13 +14,14 @@ export const Route = createFileRoute("/favorites")({
 
 function RouteComponent() {
   const { t } = useTranslation();
-  const { data: nodes = [], isLoading } = useFavorites();
+  const { data: nodes = [], isLoading, isLoadingError, retry } = useFavorites();
 
   return (
     <SmartFileListExplorer
       nodes={nodes}
       title={t("files.favoritesTitle")}
       isLoading={isLoading}
+      onRetry={isLoadingError ? retry : undefined}
       emptyDescription={t("files.emptyFavorites")}
     />
   );

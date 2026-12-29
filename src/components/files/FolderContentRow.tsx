@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Avatar, Checkbox, Dropdown, Flex, Tooltip, Typography, theme } from "antd";
+import { Avatar, Checkbox, Dropdown, Flex, Grid, Tooltip, Typography, theme } from "antd";
 import { useTranslation } from "react-i18next";
 import StarFilled from "@ant-design/icons/StarFilled";
 import StarOutlined from "@ant-design/icons/StarOutlined";
@@ -9,6 +9,7 @@ import { shareAbbreviation } from "../../utils/shareAbbreviation";
 import { getFolderIcon } from "../../utils/folderCustomization";
 import type { FileSystemNode } from "../../models/FileSystemNode";
 import { useFolderContentActions } from "../../hooks/useFolderContentActions";
+import ItemActionsButton from "./ItemActionsButton";
 import FileActivityModal from "./FileActivityModal";
 import FilePreviewModal from "./FilePreviewModal";
 import FolderCustomizeModal from "./FolderCustomizeModal";
@@ -32,6 +33,8 @@ export default function FolderContentRow({
 }: FolderContentRowProps) {
   const { t, i18n } = useTranslation();
   const { token } = theme.useToken();
+  // `=== false`: only hide columns once the screen is known to be narrow.
+  const isNarrow = Grid.useBreakpoint().md === false;
   const [hovering, setHovering] = useState(false);
   const {
     isFolder,
@@ -67,102 +70,107 @@ export default function FolderContentRow({
 
   return (
     <>
-      <Dropdown menu={{ items: menuItems, onClick: handleMenuClick }} trigger={isTouchDevice ? [] : ["contextMenu"]}>
-        <Flex
-          align="center"
-          gap={12}
-          draggable={!isTouchDevice}
-          {...dragHandlers}
-          {...touchHandlers}
-          onContextMenu={(e) => e.stopPropagation()}
-          onMouseEnter={() => setHovering(true)}
-          onMouseLeave={() => setHovering(false)}
-          onClick={handleActivate}
-          className="fade-in-up"
-          style={{
-            userSelect: isTouchDevice ? "none" : undefined,
-            WebkitTouchCallout: "none",
-            padding: "8px 12px",
-            borderRadius: token.borderRadius,
-            border: dragDepth > 0 ? `1px dashed ${token.colorPrimary}` : "1px solid transparent",
-            background: dragDepth > 0 ? token.colorPrimaryBg : hovering ? token.colorFillTertiary : undefined,
-            cursor: isFolder ? "pointer" : "default",
-            transition: "background 0.15s ease, border-color 0.15s ease",
-          }}
-        >
-          <div onClick={(e) => e.stopPropagation()}>
-            <Checkbox
-              checked={selected}
-              style={{ opacity: selected || selectionActive || hovering ? 1 : 0 }}
-              onChange={() => onToggleSelect(node.id)}
-            />
-          </div>
-          <div
+        <Dropdown menu={{ items: menuItems, onClick: handleMenuClick }} trigger={isTouchDevice ? [] : ["contextMenu"]}>
+          <Flex
+            align="center"
+            gap={12}
+            draggable={!isTouchDevice}
+            {...dragHandlers}
+            {...touchHandlers}
+            onContextMenu={(e) => e.stopPropagation()}
+            onMouseEnter={() => setHovering(true)}
+            onMouseLeave={() => setHovering(false)}
+            onClick={handleActivate}
+            className="fade-in-up"
             style={{
-              fontSize: 20,
-              width: 24,
-              display: "flex",
-              justifyContent: "center",
-              color: isFolder ? (folderColor ?? undefined) : undefined,
+              userSelect: isTouchDevice ? "none" : undefined,
+              WebkitTouchCallout: "none",
+              padding: "8px 12px",
+              borderRadius: token.borderRadius,
+              border: dragDepth > 0 ? `1px dashed ${token.colorPrimary}` : "1px solid transparent",
+              background: dragDepth > 0 ? token.colorPrimaryBg : hovering ? token.colorFillTertiary : undefined,
+              cursor: isFolder ? "pointer" : "default",
+              transition: "background 0.15s ease, border-color 0.15s ease",
             }}
           >
-            {isFolder ? folderIcon : fileTypeIcon}
-          </div>
-          <Tooltip title={t(isFavorite ? "files.removeFromFavorites" : "files.addToFavorites")}>
-            <span
-              role="button"
-              aria-label={t(isFavorite ? "files.removeFromFavorites" : "files.addToFavorites")}
-              onClick={handleToggleFavorite}
+            <div onClick={(e) => e.stopPropagation()}>
+              <Checkbox
+                checked={selected}
+                style={{ opacity: selected || selectionActive || hovering || isTouchDevice ? 1 : 0 }}
+                onChange={() => onToggleSelect(node.id)}
+              />
+            </div>
+            <div
               style={{
-                cursor: "pointer",
-                fontSize: 15,
-                color: isFavorite ? token.colorWarning : token.colorTextTertiary,
-                opacity: isFavorite || hovering ? 1 : 0,
-                transition: "opacity 0.15s ease",
-                lineHeight: 0,
-                flexShrink: 0,
+                fontSize: 20,
+                width: 24,
+                display: "flex",
+                justifyContent: "center",
+                color: isFolder ? (folderColor ?? undefined) : undefined,
               }}
             >
-              {isFavorite ? <StarFilled /> : <StarOutlined />}
-            </span>
-          </Tooltip>
-          <Text style={{ flex: 1, minWidth: 0 }} ellipsis={{ tooltip: node.name }}>
-            {node.name}
-          </Text>
-          {node.shareWith && node.shareWith.length > 0 && (
-            <div onClick={(e) => e.stopPropagation()}>
-              <Avatar.Group>
-                {node.shareWith.map((apiName) => (
-                  <Tooltip key={apiName} title={t("files.sharedWithTooltip", { apiName })}>
-                    <Avatar
-                      size={22}
-                      style={{
-                        backgroundColor: token.colorPrimary,
-                        fontSize: 9,
-                        fontWeight: 600,
-                        cursor: "default",
-                      }}
-                    >
-                      {shareAbbreviation(apiName)}
-                    </Avatar>
-                  </Tooltip>
-                ))}
-              </Avatar.Group>
+              {isFolder ? folderIcon : fileTypeIcon}
             </div>
-          )}
-          {node.metadata.sharedWithUserCount > 0 && (
-            <Tooltip title={t("files.shareWithPerson.sharedWithCountTooltip", { count: node.metadata.sharedWithUserCount })}>
-              <span style={{ display: "flex", alignItems: "center", fontSize: 14, color: token.colorPrimary, flexShrink: 0 }}>
-                <UsergroupAddOutlined />
+            <Tooltip title={t(isFavorite ? "files.removeFromFavorites" : "files.addToFavorites")}>
+              <span
+                role="button"
+                aria-label={t(isFavorite ? "files.removeFromFavorites" : "files.addToFavorites")}
+                onClick={handleToggleFavorite}
+                style={{
+                  cursor: "pointer",
+                  fontSize: 15,
+                  color: isFavorite ? token.colorWarning : token.colorTextTertiary,
+                  opacity: isFavorite || hovering || isTouchDevice ? 1 : 0,
+                  transition: "opacity 0.15s ease",
+                  lineHeight: 0,
+                  flexShrink: 0,
+                }}
+              >
+                {isFavorite ? <StarFilled /> : <StarOutlined />}
               </span>
             </Tooltip>
+            <Text style={{ flex: 1, minWidth: 0 }} ellipsis={{ tooltip: node.name }}>
+              {node.name}
+            </Text>
+            {node.shareWith && node.shareWith.length > 0 && (
+              <div onClick={(e) => e.stopPropagation()}>
+                <Avatar.Group>
+                  {node.shareWith.map((apiName) => (
+                    <Tooltip key={apiName} title={t("files.sharedWithTooltip", { apiName })}>
+                      <Avatar
+                        size={22}
+                        style={{
+                          backgroundColor: token.colorPrimary,
+                          fontSize: 9,
+                          fontWeight: 600,
+                          cursor: "default",
+                        }}
+                      >
+                        {shareAbbreviation(apiName)}
+                      </Avatar>
+                    </Tooltip>
+                  ))}
+                </Avatar.Group>
+              </div>
+            )}
+            {node.metadata.sharedWithUserCount > 0 && (
+              <Tooltip title={t("files.shareWithPerson.sharedWithCountTooltip", { count: node.metadata.sharedWithUserCount })}>
+                <span style={{ display: "flex", alignItems: "center", fontSize: 14, color: token.colorPrimary, flexShrink: 0 }}>
+                  <UsergroupAddOutlined />
+                </span>
+              </Tooltip>
+            )}
+            {!isNarrow && (
+              <>
+              <Text type="secondary" style={{ width: 90, textAlign: "right", flexShrink: 0 }}>
+                {isFolder ? "—" : formatFileSize(node.metadata.size ?? 0)}
+              </Text>
+              <Text type="secondary" style={{ width: 100, textAlign: "right", flexShrink: 0 }}>
+                {formattedDate}
+              </Text>
+            </>
           )}
-          <Text type="secondary" style={{ width: 90, textAlign: "right", flexShrink: 0 }}>
-            {isFolder ? "—" : formatFileSize(node.metadata.size ?? 0)}
-          </Text>
-          <Text type="secondary" style={{ width: 100, textAlign: "right", flexShrink: 0 }}>
-            {formattedDate}
-          </Text>
+          {isTouchDevice && <ItemActionsButton menu={{ items: menuItems, onClick: handleMenuClick }} />}
         </Flex>
       </Dropdown>
       <RenameNodeModal node={renaming ? node : null} onClose={() => setRenaming(false)} />

@@ -9,6 +9,7 @@ import { shareAbbreviation } from "../../utils/shareAbbreviation";
 import { getFolderIcon } from "../../utils/folderCustomization";
 import type { FileSystemNode } from "../../models/FileSystemNode";
 import { useFolderContentActions } from "../../hooks/useFolderContentActions";
+import ItemActionsButton from "./ItemActionsButton";
 import FileActivityModal from "./FileActivityModal";
 import FilePreviewModal from "./FilePreviewModal";
 import FolderCustomizeModal from "./FolderCustomizeModal";
@@ -64,7 +65,7 @@ export default function FolderContentCard({
         onContextMenu={(e) => e.stopPropagation()}
         onMouseEnter={() => setHovering(true)}
         onMouseLeave={() => setHovering(false)}
-        style={{ position: "relative", width: 240 }}
+        style={{ position: "relative" }}
       >
         <div
           style={{
@@ -72,7 +73,7 @@ export default function FolderContentCard({
             top: 8,
             left: 8,
             zIndex: 2,
-            opacity: selected || selectionActive || hovering ? 1 : 0,
+            opacity: selected || selectionActive || hovering || isTouchDevice ? 1 : 0,
             transition: "opacity 0.15s ease",
             background: token.colorBgContainer,
             borderRadius: token.borderRadiusSM,
@@ -142,7 +143,7 @@ export default function FolderContentCard({
                 cursor: "pointer",
                 fontSize: 18,
                 color: isFavorite ? token.colorWarning : token.colorTextTertiary,
-                opacity: isFavorite || selected || selectionActive || hovering ? 1 : 0,
+                opacity: isFavorite || selected || selectionActive || hovering || isTouchDevice ? 1 : 0,
                 transition: "opacity 0.15s ease",
                 background: token.colorBgContainer,
                 borderRadius: token.borderRadiusSM,
@@ -153,6 +154,7 @@ export default function FolderContentCard({
               {isFavorite ? <StarFilled /> : <StarOutlined />}
             </span>
           </Tooltip>
+          {isTouchDevice && <ItemActionsButton menu={{ items: menuItems, onClick: handleMenuClick }} />}
         </div>
         <Dropdown menu={{ items: menuItems, onClick: handleMenuClick }} trigger={isTouchDevice ? [] : ["contextMenu"]}>
           <Card
@@ -163,7 +165,7 @@ export default function FolderContentCard({
             style={{
               userSelect: isTouchDevice ? "none" : undefined,
               WebkitTouchCallout: "none",
-              width: 240,
+              width: "100%",
               border:
                 dragDepth > 0
                   ? `2px dashed ${token.colorPrimary}`

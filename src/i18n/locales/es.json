@@ -9,7 +9,8 @@
     "logout": "Cerrar sesión",
     "search": "Buscar archivos y carpetas",
     "noResults": "Sin resultados",
-    "language": "Idioma"
+    "language": "Idioma",
+    "account": "Cuenta"
   },
   "files": {
     "preview": "Vista previa",
@@ -170,14 +171,19 @@
         "SHARED": "{{email}} compartió",
         "UNSHARED": "{{email}} dejó de compartir"
       }
-    }
+    },
+    "loadFailed": "No se pudo cargar. Revisá tu conexión.",
+    "moreActions": "Más acciones",
+    "bulkPurgeConfirmTitle": "¿Eliminar {{count}} elemento(s) permanentemente?",
+    "emptyFolderHintTouch": "Tocá el botón de subir para agregar contenido"
   },
   "common": {
     "loading": "Cargando...",
     "forbiddenSubtitle": "No tenés permisos para acceder a esta aplicación.",
     "forbiddenRetry": "Reintentar",
     "notFoundSubtitle": "La página que buscás no existe.",
-    "notFoundBackHome": "Volver al inicio"
+    "notFoundBackHome": "Volver al inicio",
+    "retry": "Reintentar"
   },
   "workspace": {
     "activeLabel": "Workspace activo",

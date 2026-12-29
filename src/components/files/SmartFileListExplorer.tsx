@@ -15,6 +15,8 @@ interface SmartFileListExplorerProps {
   nodes: FileSystemNode[];
   title: string;
   isLoading?: boolean;
+  /** Set only when the list failed to load. */
+  onRetry?: () => void;
   emptyDescription?: string;
 }
 
@@ -25,7 +27,7 @@ interface SmartFileListExplorerProps {
  * FolderTreeSidebar and FolderContentsPanel call useUploadQueue() unconditionally (the sidebar
  * supports drag-and-drop uploads onto real folders even from this view).
  */
-export default function SmartFileListExplorer({ nodes, title, isLoading, emptyDescription }: SmartFileListExplorerProps) {
+export default function SmartFileListExplorer({ nodes, title, isLoading, onRetry, emptyDescription }: SmartFileListExplorerProps) {
   const { t } = useTranslation();
   const { token } = theme.useToken();
   const screens = useBreakpoint();
@@ -80,6 +82,7 @@ export default function SmartFileListExplorer({ nodes, title, isLoading, emptyDe
           nodes={nodes}
           title={title}
           isLoading={isLoading}
+          onRetry={onRetry}
           emptyDescription={emptyDescription}
         />
       </Content>

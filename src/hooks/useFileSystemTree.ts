@@ -5,7 +5,7 @@ import { useCurrentWorkspace } from "../workspace/WorkspaceContext";
 export const FILE_SYSTEM_TREE_QUERY_KEY = ["file-system-tree"] as const;
 
 export const useFileSystemTree = () => {
-  const { currentWorkspace, isLoading: isWorkspaceLoading } = useCurrentWorkspace();
+  const { currentWorkspace, isLoading: isWorkspaceLoading, isError: isWorkspaceError, refetch: refetchWorkspaces } = useCurrentWorkspace();
   const workspaceId = currentWorkspace?.workspaceId;
 
   const query = useQuery({
@@ -15,5 +15,10 @@ export const useFileSystemTree = () => {
   });
 
   // The query stays disabled until the workspace is known; count that as loading too.
-  return { ...query, isLoading: query.isLoading || isWorkspaceLoading };
+  return {
+    ...query,
+    isLoading: query.isLoading || isWorkspaceLoading,
+    isLoadingError: query.isLoadingError || isWorkspaceError === true,
+    retry: () => void (isWorkspaceError ? refetchWorkspaces?.() : query.refetch()),
+  };
 };

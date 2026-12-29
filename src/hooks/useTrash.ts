@@ -9,7 +9,7 @@ import { WORKSPACE_USAGE_QUERY_KEY } from "./useWorkspaceUsage";
 export const TRASH_QUERY_KEY = ["trash"] as const;
 
 export const useTrash = () => {
-  const { currentWorkspace, isLoading: isWorkspaceLoading } = useCurrentWorkspace();
+  const { currentWorkspace, isLoading: isWorkspaceLoading, isError: isWorkspaceError, refetch: refetchWorkspaces } = useCurrentWorkspace();
   const workspaceId = currentWorkspace?.workspaceId;
 
   const query = useQuery({
@@ -19,7 +19,12 @@ export const useTrash = () => {
   });
 
   // The query stays disabled until the workspace is known; count that as loading too.
-  return { ...query, isLoading: query.isLoading || isWorkspaceLoading };
+  return {
+    ...query,
+    isLoading: query.isLoading || isWorkspaceLoading,
+    isLoadingError: query.isLoadingError || isWorkspaceError === true,
+    retry: () => void (isWorkspaceError ? refetchWorkspaces?.() : query.refetch()),
+  };
 };
 
 export const useRestoreNode = () => {

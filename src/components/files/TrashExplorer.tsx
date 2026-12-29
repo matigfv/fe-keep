@@ -15,6 +15,8 @@ interface TrashExplorerProps {
   nodes: FileSystemNode[];
   title: string;
   isLoading?: boolean;
+  /** Set only when the list failed to load. */
+  onRetry?: () => void;
 }
 
 /**
@@ -22,7 +24,7 @@ interface TrashExplorerProps {
  * FolderContentsPanel: los ítems de la papelera no aceptan mover/renombrar/compartir/favoritos,
  * solo restaurar, así que comparten muy poco con el panel de carpetas normal.
  */
-export default function TrashExplorer({ nodes, title, isLoading }: TrashExplorerProps) {
+export default function TrashExplorer({ nodes, title, isLoading, onRetry }: TrashExplorerProps) {
   const { t } = useTranslation();
   const { token } = theme.useToken();
   const screens = useBreakpoint();
@@ -72,7 +74,7 @@ export default function TrashExplorer({ nodes, title, isLoading }: TrashExplorer
             {t("files.folders")}
           </Button>
         )}
-        <TrashContentsPanel nodes={nodes} title={title} isLoading={isLoading} />
+        <TrashContentsPanel nodes={nodes} title={title} isLoading={isLoading} onRetry={onRetry} />
       </Content>
     </Layout>
     </UploadQueueProvider>

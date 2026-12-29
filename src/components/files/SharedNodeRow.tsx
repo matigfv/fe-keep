@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { App as AntdApp, Flex, Typography, theme } from "antd";
+import { App as AntdApp, Flex, Grid, Typography, theme } from "antd";
 import { useTranslation } from "react-i18next";
 import FolderOutlined from "@ant-design/icons/FolderOutlined";
 import { formatFileSize } from "../../utils/formatFileSize";
@@ -27,6 +27,7 @@ interface SharedNodeRowProps {
 export default function SharedNodeRow({ node, onOpenFolder }: SharedNodeRowProps) {
   const { t, i18n } = useTranslation();
   const { token } = theme.useToken();
+  const isNarrow = Grid.useBreakpoint().md === false;
   const { message } = AntdApp.useApp();
   const [previewing, setPreviewing] = useState(false);
   const downloadMutation = useDownloadFile();
@@ -58,39 +59,43 @@ export default function SharedNodeRow({ node, onOpenFolder }: SharedNodeRowProps
 
   return (
     <>
-      <Flex
-        align="center"
-        gap={12}
-        onClick={handleClick}
-        style={{
-          padding: "8px 12px",
-          borderRadius: token.borderRadius,
-          cursor: "pointer",
-          transition: "background 0.15s ease",
-        }}
-        onMouseEnter={(e) => (e.currentTarget.style.background = token.colorFillTertiary)}
-        onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
-      >
-        <div
+        <Flex
+          align="center"
+          gap={12}
+          onClick={handleClick}
           style={{
-            fontSize: 20,
-            width: 24,
-            display: "flex",
-            justifyContent: "center",
-            color: isFolder ? (folderColor ?? undefined) : undefined,
+            padding: "8px 12px",
+            borderRadius: token.borderRadius,
+            cursor: "pointer",
+            transition: "background 0.15s ease",
           }}
+          onMouseEnter={(e) => (e.currentTarget.style.background = token.colorFillTertiary)}
+          onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
         >
-          {isFolder ? icon : icon}
-        </div>
-        <Text style={{ flex: 1, minWidth: 0 }} ellipsis={{ tooltip: node.name }}>
-          {node.name}
-        </Text>
-        <Text type="secondary" style={{ width: 90, textAlign: "right", flexShrink: 0 }}>
-          {isFolder ? <FolderOutlined /> : formatFileSize(node.metadata.size ?? 0)}
-        </Text>
-        <Text type="secondary" style={{ width: 100, textAlign: "right", flexShrink: 0 }}>
-          {formattedDate}
-        </Text>
+          <div
+            style={{
+              fontSize: 20,
+              width: 24,
+              display: "flex",
+              justifyContent: "center",
+              color: isFolder ? (folderColor ?? undefined) : undefined,
+            }}
+          >
+            {isFolder ? icon : icon}
+          </div>
+          <Text style={{ flex: 1, minWidth: 0 }} ellipsis={{ tooltip: node.name }}>
+            {node.name}
+          </Text>
+          {!isNarrow && (
+            <>
+            <Text type="secondary" style={{ width: 90, textAlign: "right", flexShrink: 0 }}>
+              {isFolder ? <FolderOutlined /> : formatFileSize(node.metadata.size ?? 0)}
+            </Text>
+            <Text type="secondary" style={{ width: 100, textAlign: "right", flexShrink: 0 }}>
+              {formattedDate}
+            </Text>
+          </>
+        )}
       </Flex>
       <FilePreviewModal node={previewing ? node : null} onClose={() => setPreviewing(false)} />
     </>
