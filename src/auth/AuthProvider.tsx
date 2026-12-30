@@ -1,14 +1,8 @@
-import { useKeycloak } from "@react-keycloak/web";
+import { authClient } from "./authClient";
 import { AuthContext } from "./AuthContext";
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const { keycloak, initialized } = useKeycloak();
-
-  // Derivamos el estado directamente de Keycloak en lugar de sincronizarlo con useEffect+setState
-  const state = {
-    authenticated: initialized ? (keycloak.authenticated ?? false) : false,
-    loading: !initialized,
-  };
+  const state = { authenticated: authClient.authenticated, loading: false };
 
   return <AuthContext.Provider value={state}>{children}</AuthContext.Provider>;
 }

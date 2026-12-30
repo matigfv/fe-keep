@@ -8,7 +8,7 @@ const makeContext = (overrides: Partial<RootRouteContext["auth"]>): RootRouteCon
       authenticated: true,
       loading: false,
       firstLogin: false,
-      keycloak: {} as RootRouteContext["auth"]["keycloak"],
+      client: {} as RootRouteContext["auth"]["client"],
       ...overrides,
     },
   }) as RootRouteContext;

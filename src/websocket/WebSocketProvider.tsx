@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { Client, type StompSubscription } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
-import { useKeycloak } from "@react-keycloak/web";
+import { authClient } from "../auth/authClient";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type EventCallback<T = any> = (payload: T) => void;
@@ -21,12 +21,10 @@ export const WebSocketProvider = ({ children }: { children: React.ReactNode }) =
   const clientRef = useRef<Client | null>(null);
   const subscriptionsRef = useRef<Map<string, Set<EventCallback>>>(new Map());
   const activeSubscriptionsRef = useRef<Map<string, StompSubscription>>(new Map());
-  const { keycloak, initialized } = useKeycloak();
   const [isConnected, setIsConnected] = useState(false);
 
   useEffect(() => {
-    // CRÍTICO: Espera a que Keycloak esté inicializado y autenticado
-    if (!initialized || !keycloak.authenticated) {
+    if (!authClient.authenticated) {
       return;
     }
 
@@ -44,11 +42,11 @@ export const WebSocketProvider = ({ children }: { children: React.ReactNode }) =
       beforeConnect: async () => {
         // Refresca el token si está por vencer, sin recrear la conexión entera.
         try {
-          await keycloak.updateToken(30);
+          await authClient.refresh(30);
         } catch {
           // no se pudo renovar — se intenta igual con el token vigente
         }
-        client.connectHeaders = { Authorization: `Bearer ${keycloak.token}` };
+        client.connectHeaders = { Authorization: `Bearer ${authClient.token}` };
       },
       onConnect: () => {
         setIsConnected(true);
@@ -88,9 +86,7 @@ export const WebSocketProvider = ({ children }: { children: React.ReactNode }) =
       activeSubscriptionsSnapshot.clear();
       setIsConnected(false);
     };
-    // keycloak es una instancia estable (no cambia de referencia en cada refresh de
-    // token), así que este efecto solo corre en login/logout real, no en cada renovación.
-  }, [keycloak, keycloak.authenticated, initialized]);
+  }, []);
 
   const subscribe = useCallback(<T,>(topic: string, callback: EventCallback<T>) => {
     if (!subscriptionsRef.current.has(topic)) {

@@ -7,8 +7,14 @@ import type { ReactNode } from "react";
 import { ThemeContext } from "../../src/theme/ThemeContext";
 import { TourRefsProvider } from "../../src/tour/TourRefsProvider";
 
-vi.mock("@react-keycloak/web", () => ({
-  useKeycloak: vi.fn(),
+const logoutMock = vi.hoisted(() => vi.fn());
+
+vi.mock("../../src/auth/authClient", () => ({
+  authClient: {
+    tokenParsed: { preferred_username: "testuser", email: "test@test.com" },
+    roles: [],
+    logout: logoutMock,
+  },
 }));
 
 vi.mock("../../src/hooks/useCurrentUser", () => ({
@@ -18,20 +24,6 @@ vi.mock("../../src/hooks/useCurrentUser", () => ({
 vi.mock("../../src/components/WorkspaceSelector", () => ({
   default: () => <div data-testid="workspace-selector" />,
 }));
-
-import { useKeycloak } from "@react-keycloak/web";
-
-const logoutMock = vi.fn();
-
-function mockDefaults() {
-  vi.mocked(useKeycloak).mockReturnValue({
-    keycloak: {
-      tokenParsed: { preferred_username: "testuser", email: "test@test.com" },
-      logout: logoutMock,
-    },
-    initialized: true,
-  } as unknown as ReturnType<typeof useKeycloak>);
-}
 
 function makeWrapper(isDark: boolean, toggleTheme = vi.fn()) {
   const queryClient = new QueryClient({
@@ -54,9 +46,7 @@ function renderNavHeader(isDark = false, toggleTheme = vi.fn()) {
   return render(<NavHeader />, { wrapper: makeWrapper(isDark, toggleTheme) });
 }
 
-beforeEach(() => {
-  mockDefaults();
-});
+beforeEach(() => {});
 
 afterEach(() => {
   vi.clearAllMocks();
@@ -104,7 +94,7 @@ describe("NavHeader", () => {
     expect(toggleTheme).toHaveBeenCalledTimes(1);
   });
 
-  it("llama a keycloak.logout al hacer click en 'Cerrar sesión'", async () => {
+  it("llama a authClient.logout al hacer click en 'Cerrar sesión'", async () => {
     const user = userEvent.setup();
     renderNavHeader(false);
 

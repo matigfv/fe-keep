@@ -1,17 +1,23 @@
-import { StrictMode, useState } from "react";
-import Keycloak from "keycloak-js";
-
-import { ReactKeycloakProvider } from "@react-keycloak/web";
+import { StrictMode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import App from "./App";
+import { authClient } from "./auth/authClient";
 import { AuthProvider } from "./auth/AuthProvider";
 import Forbidden from "./components/Forbidden";
 
-const keycloak = new Keycloak(window.env.keycloak);
-
 export default function Root() {
   const { t } = useTranslation();
-  const [authFailed, setAuthFailed] = useState(false);
+  const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading");
+
+  useEffect(() => {
+    authClient.init().then(
+      () => setStatus("ready"),
+      (error) => {
+        console.error("Error de autenticación:", error);
+        setStatus("failed");
+      },
+    );
+  }, []);
 
   const loadingIndicator = (
     <div
@@ -27,33 +33,14 @@ export default function Root() {
     </div>
   );
 
+  if (status === "failed") return <Forbidden onRetry={() => void authClient.login()} />;
+  if (status === "loading") return loadingIndicator;
+
   return (
-    <ReactKeycloakProvider
-      authClient={keycloak}
-      initOptions={{
-        checkLoginIframe: false,
-        enableLogging: false,
-        onLoad: "login-required",
-        pkceMethod: "S256",
-      }}
-      LoadingComponent={
-        authFailed ? <Forbidden onRetry={() => keycloak.login()} /> : loadingIndicator
-      }
-      onEvent={(event, error) => {
-        if (event === "onInitError" || event === "onAuthError") {
-          console.error("Error de autenticación:", error);
-          setAuthFailed(true);
-        }
-        if (event === "onAuthSuccess") {
-          console.debug("Autenticación exitosa");
-        }
-      }}
-    >
-      <StrictMode>
-        <AuthProvider>
-          <App />
-        </AuthProvider>
-      </StrictMode>
-    </ReactKeycloakProvider>
+    <StrictMode>
+      <AuthProvider>
+        <App />
+      </AuthProvider>
+    </StrictMode>
   );
 }

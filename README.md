@@ -13,7 +13,7 @@ Web frontend for [api-keep](https://github.com/matiasferrerovilas/api-file-share
 - **Real-time sync**: the file tree updates live when another session uploads, renames, moves, or deletes something, over the WebSocket connection api-keep pushes to
 - **Multi-workspace**: switch between workspaces, persisted as a per-user setting
 - **Onboarding**: guided first-run wizard with a first-upload step
-- **Auth**: Keycloak login (realm `m2`), automatic token refresh
+- **Auth**: OIDC login (Keycloak realm `m2` by default), automatic token refresh
 - **Theming**: light/dark mode, responsive layout with a mobile drawer nav
 
 ## Tech Stack
@@ -60,6 +60,8 @@ Web frontend for [api-keep](https://github.com/matiasferrerovilas/api-file-share
    };
    ```
 
+   Any OIDC provider that issues JWT access tokens can replace the `keycloak` block with `oidc: { issuerUrl, clientId, rolesClaim?, scope? }`. Register a public client with PKCE, using `<app origin>/` as redirect and post-logout URI.
+
 4. **Run the dev server**
    ```bash
    pnpm dev
@@ -73,7 +75,7 @@ For a production-config preview, use `pnpm dev:prod` (loads `config/config.prod.
 pnpm build
 ```
 
-Builds a static bundle to `dist/`, served by nginx in the provided `Dockerfile`. `pnpm build` always bakes `config/config.prod.js` into the output `config.js` regardless of mode (see the `envConfig` Vite plugin) — there's no runtime environment switch, so a different backend/Keycloak target means editing `config/config.prod.js` and rebuilding.
+Builds a static bundle to `dist/`, served by nginx in the provided `Dockerfile`. `pnpm build` always bakes `config/config.prod.js` into the output `config.js` regardless of mode (see the `envConfig` Vite plugin) — there's no runtime environment switch, so a different backend or identity provider means editing `config/config.prod.js` and rebuilding.
 
 ## Testing
 

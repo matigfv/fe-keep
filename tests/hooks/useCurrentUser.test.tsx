@@ -5,11 +5,10 @@ import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import type { ReactNode } from "react";
 
-vi.mock("@react-keycloak/web", () => ({
-  useKeycloak: vi.fn(),
-}));
+const auth = vi.hoisted(() => ({ authenticated: false }));
 
-import { useKeycloak } from "@react-keycloak/web";
+vi.mock("../../src/auth/authClient", () => ({ authClient: auth }));
+
 import { useCurrentUser } from "../../src/hooks/useCurrentUser";
 
 const server = setupServer(
@@ -40,9 +39,7 @@ function makeWrapper() {
 
 describe("useCurrentUser", () => {
   it("no ejecuta el fetch cuando el usuario no está autenticado", () => {
-    vi.mocked(useKeycloak).mockReturnValue({
-      keycloak: { authenticated: false },
-    } as unknown as ReturnType<typeof useKeycloak>);
+    auth.authenticated = false;
 
     const { result } = renderHook(() => useCurrentUser(), { wrapper: makeWrapper() });
 
@@ -50,9 +47,7 @@ describe("useCurrentUser", () => {
   });
 
   it("obtiene el usuario actual cuando está autenticado", async () => {
-    vi.mocked(useKeycloak).mockReturnValue({
-      keycloak: { authenticated: true },
-    } as unknown as ReturnType<typeof useKeycloak>);
+    auth.authenticated = true;
 
     const { result } = renderHook(() => useCurrentUser(), { wrapper: makeWrapper() });
 

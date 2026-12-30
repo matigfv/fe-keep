@@ -1,24 +1,19 @@
 import { describe, it, expect, vi } from "vitest";
 import { renderHook } from "@testing-library/react";
 
-vi.mock("@react-keycloak/web", () => ({
-  useKeycloak: vi.fn(),
-}));
+const auth = vi.hoisted(() => ({ roles: [] as string[] }));
 
-import { useKeycloak } from "@react-keycloak/web";
+vi.mock("../../src/auth/authClient", () => ({ authClient: auth }));
+
 import { useUserRoles } from "../../src/hooks/useUserRoles";
 
 function mockRoles(roles: string[]) {
-  vi.mocked(useKeycloak).mockReturnValue({
-    keycloak: { tokenParsed: { realm_access: { roles } } },
-  } as unknown as ReturnType<typeof useKeycloak>);
+  auth.roles = roles;
 }
 
 describe("useUserRoles", () => {
-  it("retorna un array vacío de roles cuando no hay tokenParsed", () => {
-    vi.mocked(useKeycloak).mockReturnValue({ keycloak: {} } as unknown as ReturnType<
-      typeof useKeycloak
-    >);
+  it("retorna un array vacío de roles cuando el token no tiene roles", () => {
+    mockRoles([]);
     const { result } = renderHook(() => useUserRoles());
     expect(result.current.roles).toEqual([]);
   });

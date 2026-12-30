@@ -15,7 +15,7 @@ import QuestionCircleOutlined from "@ant-design/icons/QuestionCircleOutlined";
 import SettingOutlined from "@ant-design/icons/SettingOutlined";
 import SunOutlined from "@ant-design/icons/SunOutlined";
 import UserOutlined from "@ant-design/icons/UserOutlined";
-import { useKeycloak } from "@react-keycloak/web";
+import { authClient } from "../auth/authClient";
 import { useNavigate } from "@tanstack/react-router";
 import { Header } from "antd/es/layout/layout";
 import { useTranslation } from "react-i18next";
@@ -117,7 +117,6 @@ export default function NavHeader() {
   const screens = useBreakpoint();
   const isMobile = !screens.md;
   const navigate = useNavigate();
-  const { keycloak } = useKeycloak();
   const { token } = theme.useToken();
   const { isDark, toggleTheme } = useTheme();
   const { data: currentUser } = useCurrentUser();
@@ -214,7 +213,7 @@ export default function NavHeader() {
           danger
           onClick={() => {
             closeProfile();
-            keycloak.logout();
+            void authClient.logout();
           }}
         />
       </div>

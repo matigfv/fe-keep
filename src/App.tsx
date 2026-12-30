@@ -7,7 +7,7 @@ import { WebSocketProvider } from "./websocket/WebSocketProvider";
 import type { RootRouteContext } from "./routes/__root";
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { AuthContext } from "./auth/AuthContext";
-import { useKeycloak } from "@react-keycloak/web";
+import { authClient } from "./auth/authClient";
 import { isTouchDevice } from "./utils/isTouchDevice";
 import esES from "antd/locale/es_ES";
 import enUS from "antd/locale/en_US";
@@ -49,7 +49,7 @@ const router = createRouter({
       authenticated: false,
       firstLogin: false,
       loading: true,
-      keycloak: undefined as never,
+      client: authClient,
     },
     skipAuth: false,
   },
@@ -60,7 +60,6 @@ const router = createRouter({
 
 function RouterWithAuth() {
   const auth = useContext(AuthContext);
-  const { keycloak } = useKeycloak();
   const { data: currentUser, isSuccess: userReady } = useCurrentUser();
   const firstLogin = currentUser?.metadata?.isFirstLogin ?? false;
 
@@ -82,14 +81,14 @@ function RouterWithAuth() {
     router.update({
       context: {
         queryClient,
-        auth: { ...currentAuth, firstLogin, keycloak },
+        auth: { ...currentAuth, firstLogin, client: authClient },
         skipAuth: false,
       },
     });
     if (!currentAuth.loading && userReady) {
       router.invalidate();
     }
-  }, [auth.loading, auth.authenticated, firstLogin, userReady, keycloak]);
+  }, [auth.loading, auth.authenticated, firstLogin, userReady]);
 
   return (
     <WorkspaceProvider>

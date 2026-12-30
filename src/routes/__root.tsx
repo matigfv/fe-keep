@@ -6,13 +6,13 @@ import type { QueryClient } from "@tanstack/react-query";
 import { memo } from "react";
 import { QueryLoadingBoundary } from "../components/QueryLoadingBoundary";
 import type { AuthContextState } from "../auth/AuthContext";
-import type Keycloak from "keycloak-js";
+import type { authClient } from "../auth/authClient";
 
 export interface RootRouteContext {
   queryClient: QueryClient;
   auth: AuthContextState & {
     firstLogin: boolean;
-    keycloak: Keycloak;
+    client: typeof authClient;
   };
   skipAuth: boolean;
 }

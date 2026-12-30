@@ -1,7 +1,7 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { onBoardingGuard } from "../auth/onBoardingGuard";
 import { Card, Col, Row, Steps, Typography } from "antd";
-import { useKeycloak } from "@react-keycloak/web";
+import { authClient } from "../auth/authClient";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -21,7 +21,6 @@ export const Route = createFileRoute("/onboarding")({
 
 function RouteComponent() {
   const { t } = useTranslation();
-  const { keycloak } = useKeycloak();
   const router = useRouter();
   const queryClient = useQueryClient();
   const [currentStep, setCurrentStep] = useState(0);
@@ -43,7 +42,7 @@ function RouteComponent() {
     mutationFn: (form: OnboardingForm) => finishOnboarding(form),
     onSuccess: async () => {
       try {
-        await keycloak.updateToken(0);
+        await authClient.refresh();
       } catch {
         console.error("Error refreshing token after onboarding");
       }
@@ -107,7 +106,7 @@ function RouteComponent() {
               </Title>
               <Text type="secondary">
                 {t("onboarding.welcomeIntro", {
-                  username: keycloak?.tokenParsed?.preferred_username,
+                  username: authClient.tokenParsed?.preferred_username,
                 })}
               </Text>
             </div>

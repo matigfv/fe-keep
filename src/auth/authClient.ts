@@ -1,0 +1,127 @@
+import { InMemoryWebStorage, UserManager, WebStorageStateStore, type User } from "oidc-client-ts";
+
+export interface TokenClaims {
+  preferred_username?: string;
+  email?: string;
+  [claim: string]: unknown;
+}
+
+const DEFAULT_ROLES_CLAIM = "realm_access.roles";
+
+function settings() {
+  const { oidc, keycloak } = window.env;
+  if (oidc) return oidc;
+  if (!keycloak) throw new Error("window.env.oidc is missing");
+  return {
+    issuerUrl: `${keycloak.url.replace(/\/$/, "")}/realms/${keycloak.realm}`,
+    clientId: keycloak.clientId,
+  };
+}
+
+function decode(token: string): TokenClaims {
+  const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+  const bytes = Uint8Array.from(atob(payload), (char) => char.charCodeAt(0));
+  return JSON.parse(new TextDecoder().decode(bytes)) as TokenClaims;
+}
+
+class AuthClient {
+  private manager?: UserManager;
+  private user: User | null = null;
+  private initializing?: Promise<void>;
+  private refreshing?: Promise<void>;
+
+  get authenticated() {
+    return !!this.user;
+  }
+
+  get token() {
+    return this.user?.access_token;
+  }
+
+  get tokenParsed(): TokenClaims | undefined {
+    return this.token ? decode(this.token) : undefined;
+  }
+
+  get roles(): string[] {
+    const path = window.env.oidc?.rolesClaim ?? DEFAULT_ROLES_CLAIM;
+    const claims = this.tokenParsed;
+    const value = path.includes("://")
+      ? claims?.[path]
+      : path
+          .split(".")
+          .reduce<unknown>(
+            (current, key) => (current as Record<string, unknown> | undefined)?.[key],
+            claims,
+          );
+    return Array.isArray(value) ? value.map(String) : [];
+  }
+
+  init() {
+    this.initializing ??= this.signIn();
+    return this.initializing;
+  }
+
+  async refresh(minValiditySeconds?: number) {
+    const expiresIn = this.user?.expires_in;
+    if (minValiditySeconds !== undefined && expiresIn !== undefined) {
+      if (expiresIn > minValiditySeconds) return;
+    }
+    this.refreshing ??= this.getManager()
+      .signinSilent()
+      .then((user) => {
+        if (!user) throw new Error("Token refresh returned no user");
+      })
+      .finally(() => {
+        this.refreshing = undefined;
+      });
+    return this.refreshing;
+  }
+
+  login() {
+    const { pathname, search, hash } = window.location;
+    const isCallback = new URLSearchParams(search).has("state");
+    return this.getManager().signinRedirect({ state: isCallback ? "/" : pathname + search + hash });
+  }
+
+  async logout() {
+    try {
+      await this.getManager().signoutRedirect();
+    } catch {
+      await this.getManager().removeUser();
+      window.location.assign("/");
+    }
+  }
+
+  private getManager() {
+    if (this.manager) return this.manager;
+    const { issuerUrl, clientId, scope } = settings() as NonNullable<Window["env"]["oidc"]>;
+    const home = `${window.location.origin}/`;
+    this.manager = new UserManager({
+      authority: issuerUrl,
+      client_id: clientId,
+      redirect_uri: home,
+      post_logout_redirect_uri: home,
+      scope: scope ?? "openid profile email",
+      userStore: new WebStorageStateStore({ store: new InMemoryWebStorage() }),
+      automaticSilentRenew: false,
+    });
+    this.manager.events.addUserLoaded((user) => {
+      this.user = user;
+    });
+    return this.manager;
+  }
+
+  private async signIn() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.has("state") && (params.has("code") || params.has("error"))) {
+      const user = await this.getManager().signinCallback();
+      this.user = user ?? null;
+      window.history.replaceState(null, "", typeof user?.state === "string" ? user.state : "/");
+      return;
+    }
+    await this.login();
+    await new Promise<never>(() => {});
+  }
+}
+
+export const authClient = new AuthClient();

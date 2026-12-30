@@ -13,9 +13,7 @@ const makeContext = (
       authenticated: true,
       loading: false,
       firstLogin: false,
-      keycloak: {
-        tokenParsed: { realm_access: { roles: roles ?? [] } },
-      } as unknown as RootRouteContext["auth"]["keycloak"],
+      client: { roles: roles ?? [] } as unknown as RootRouteContext["auth"]["client"],
       ...authOverrides,
     },
   } as RootRouteContext;

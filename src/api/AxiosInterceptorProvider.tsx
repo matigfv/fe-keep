@@ -1,36 +1,32 @@
 // AxiosInterceptorProvider.tsx - Registra interceptor antes de renderizar children
 import { useLayoutEffect, useRef } from "react";
-import { useKeycloak } from "@react-keycloak/web";
+import { authClient } from "../auth/authClient";
 import { api } from "./axios";
 
 export function AxiosInterceptorProvider({ children }: { children: React.ReactNode }) {
-  const { keycloak, initialized } = useKeycloak();
   const interceptorsRef = useRef<{ request: number; response: number } | null>(null);
 
   // useLayoutEffect se ejecuta sincrónicamente ANTES del paint, garantizando que
   // el interceptor esté registrado antes de que cualquier child pueda disparar un fetch.
   useLayoutEffect(() => {
-    // Si Keycloak no está inicializado, no hacemos nada todavía
-    if (!initialized) return;
-
     // Si ya tenemos interceptores registrados, no los volvemos a registrar
     if (interceptorsRef.current) return;
 
     const requestInterceptor = api.interceptors.request.use(
       async (config) => {
-        if (keycloak.authenticated && keycloak.token) {
+        if (authClient.token) {
           try {
             // Renueva si expira en menos de 30 segundos
-            await keycloak.updateToken(30);
-            config.headers.Authorization = `Bearer ${keycloak.token}`;
+            await authClient.refresh(30);
+            config.headers.Authorization = `Bearer ${authClient.token}`;
           } catch (error) {
             console.error("Error renovando token:", error);
-            keycloak.login();
+            void authClient.login();
             return Promise.reject(error);
           }
-        } else if (!keycloak.authenticated) {
+        } else if (!authClient.authenticated) {
           // Si no está autenticado, redirige
-          keycloak.login();
+          void authClient.login();
           return Promise.reject(new Error("No autenticado"));
         }
 
@@ -44,20 +40,20 @@ export function AxiosInterceptorProvider({ children }: { children: React.ReactNo
       async (error) => {
         const originalRequest = error.config;
 
-        if (error.response?.status === 401 && !originalRequest._retry && keycloak.authenticated) {
+        if (error.response?.status === 401 && !originalRequest._retry && authClient.authenticated) {
           originalRequest._retry = true;
 
           try {
             // Fuerza renovación
-            await keycloak.updateToken(-1);
+            await authClient.refresh();
 
-            if (keycloak.token) {
-              originalRequest.headers.Authorization = `Bearer ${keycloak.token}`;
+            if (authClient.token) {
+              originalRequest.headers.Authorization = `Bearer ${authClient.token}`;
               return api(originalRequest);
             }
           } catch (refreshError) {
             console.error("Error renovando token después de 401:", refreshError);
-            keycloak.login();
+            void authClient.login();
             return Promise.reject(refreshError);
           }
         }
@@ -75,11 +71,7 @@ export function AxiosInterceptorProvider({ children }: { children: React.ReactNo
         interceptorsRef.current = null;
       }
     };
-  }, [keycloak, initialized]);
-
-  // No renderiza children hasta que Keycloak esté inicializado
-  // (el useLayoutEffect ya habrá registrado el interceptor para ese momento)
-  if (!initialized) return null;
+  }, []);
 
   return <>{children}</>;
 }
