@@ -56,16 +56,20 @@ export default function WorkspaceOnboarding({ initialValues, onNext, onPrev }: P
 
   const defaultKey = selectedKey ?? naturalDefaultKey;
 
-  const handleAdd = () => {
+  const addTyped = () =>
     form.validateFields().then(({ name }) => {
       const trimmed = name.trim();
-      if (!trimmed) return;
-      setNewEntries((prev) => [...prev, { id: crypto.randomUUID(), name: trimmed }]);
+      if (!trimmed) return null;
+      const taken = [...existingWorkspaces.map((ws) => ws.workspaceName), ...newEntries.map((e) => e.name)];
+      if (taken.some((existing) => existing.toLowerCase() === trimmed.toLowerCase())) {
+        form.setFields([{ name: "name", errors: [t("onboarding.workspaceStep.duplicate")] }]);
+        return null;
+      }
+      const entry = { id: crypto.randomUUID(), name: trimmed };
+      setNewEntries((prev) => [...prev, entry]);
       form.resetFields();
-    }).catch(() => {
-      // validación fallida — Ant Design muestra los errores en el form
-    });
-  };
+      return entry;
+    }).catch(() => null);
 
   const handleRemove = (id: string) => {
     setNewEntries((prev) => prev.filter((e) => e.id !== id));
@@ -74,20 +78,27 @@ export default function WorkspaceOnboarding({ initialValues, onNext, onPrev }: P
     }
   };
 
-  const handleSubmit = () => {
-    let workspacesToAdd = newEntries.map((e) => e.name);
+  const handleSubmit = async () => {
+    let entries = newEntries;
+    if ((form.getFieldValue("name") ?? "").trim()) {
+      const added = await addTyped();
+      if (!added) return;
+      entries = [...entries, added];
+    }
+    const chosenKey = defaultKey ?? (entries.length > 0 ? `new:${entries[0].id}` : null);
+    let workspacesToAdd = entries.map((e) => e.name);
 
-    if (defaultKey?.startsWith("new:")) {
-      const id = defaultKey.slice("new:".length);
-      const idx = newEntries.findIndex((e) => e.id === id);
+    if (chosenKey?.startsWith("new:")) {
+      const id = chosenKey.slice("new:".length);
+      const idx = entries.findIndex((e) => e.id === id);
       if (idx > 0) {
         const [chosen] = workspacesToAdd.splice(idx, 1);
         workspacesToAdd = [chosen, ...workspacesToAdd];
       }
     }
 
-    const existingDefaultWorkspaceId = defaultKey?.startsWith("existing:")
-      ? Number(defaultKey.slice("existing:".length))
+    const existingDefaultWorkspaceId = chosenKey?.startsWith("existing:")
+      ? Number(chosenKey.slice("existing:".length))
       : undefined;
 
     onNext({ existingDefaultWorkspaceId, workspacesToAdd });
@@ -123,7 +134,7 @@ export default function WorkspaceOnboarding({ initialValues, onNext, onPrev }: P
         </Text>
       </div>
 
-      <Form form={form} layout="vertical" onFinish={handleAdd}>
+      <Form form={form} layout="vertical" onFinish={addTyped}>
         <Row gutter={[12, 0]} align="middle">
           <Col flex="auto">
             <Form.Item

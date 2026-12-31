@@ -275,6 +275,7 @@
       "intro2": "Usá uno existente o creá uno nuevo, y elegí cuál es el principal.",
       "nameRequired": "Ingresá el nombre del workspace",
       "nameInvalid": "Solo se permiten letras, números, espacios, guiones y puntos",
+      "duplicate": "Ya tenés un workspace con ese nombre",
       "namePlaceholder": "Nombre del workspace...",
       "add": "Agregar",
       "empty": "Si no agregás ninguno, te creamos uno por defecto.",

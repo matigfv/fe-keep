@@ -275,6 +275,7 @@
       "intro2": "Use an existing one or create a new one, and choose which is your default.",
       "nameRequired": "Enter the workspace name",
       "nameInvalid": "Only letters, numbers, spaces, hyphens and dots are allowed",
+      "duplicate": "You already have a workspace with that name",
       "namePlaceholder": "Workspace name...",
       "add": "Add",
       "empty": "If you don't add any, we'll create a default one for you.",
