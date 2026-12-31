@@ -3,6 +3,7 @@ import { theme } from "antd";
 import InboxOutlined from "@ant-design/icons/InboxOutlined";
 import { useTranslation } from "react-i18next";
 import { useUploadQueue } from "../../uploads/UploadQueueContext";
+import { MOVE_NODE_DATA_TYPE } from "../../hooks/useMoveNode";
 
 interface PageDropzoneProps {
   folderId: string;
@@ -15,7 +16,10 @@ export default function PageDropzone({ folderId, children }: PageDropzoneProps) 
   const { runUploads } = useUploadQueue();
   const [dragDepth, setDragDepth] = useState(0);
 
-  const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer.types).includes("Files");
+  const hasFiles = (e: DragEvent) => {
+    const types = Array.from(e.dataTransfer.types);
+    return types.includes("Files") && !types.includes(MOVE_NODE_DATA_TYPE);
+  };
 
   const handleDragEnter = (e: DragEvent) => {
     e.preventDefault();
@@ -35,6 +39,7 @@ export default function PageDropzone({ folderId, children }: PageDropzoneProps) 
   const handleDrop = async (e: DragEvent) => {
     e.preventDefault();
     setDragDepth(0);
+    if (!hasFiles(e)) return;
 
     const dropped = e.dataTransfer.files;
     await runUploads(folderId, dropped, t);
