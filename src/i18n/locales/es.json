@@ -248,14 +248,11 @@
   },
   "onboarding": {
     "welcomeTitle": "Bienvenido",
-    "welcomeIntro": "Bienvenido a Keep, {{username}}. Antes de comenzar, necesitamos que completes el proceso de configuración inicial. Esto nos ayudará a personalizar tu experiencia y asegurarnos de que todo esté listo para ti.",
+    "welcomeIntro": "Falta poco para dejar tu espacio listo.",
     "steps": {
-      "introTitle": "Bienvenida",
-      "introDescription": "Por qué esta app",
+      "introTitle": "Inicio",
       "workspaceTitle": "Workspace",
-      "workspaceDescription": "Elegí dónde guardar tus archivos",
-      "welcomeStepTitle": "Bienvenido",
-      "welcomeStepDescription": "Organizá tus archivos"
+      "welcomeStepTitle": "Archivos"
     },
     "intro": {
       "headline": "Tus archivos, en orden — y accesibles desde toda la suite",
@@ -263,7 +260,7 @@
       "value1Title": "Organización real",
       "value1Description": "Carpetas, favoritos y recientes — no un cajón de sastre.",
       "value2Title": "Búsqueda que encuentra de verdad",
-      "value2Description": "Por nombre y por contenido, no solo el título del archivo.",
+      "value2Description": "Por nombre, y también dentro de tus PDFs y notas.",
       "value3Title": "Papelera con red de seguridad",
       "value3Description": "Un día para recuperar lo que borraste sin querer.",
       "value4Title": "Sincronizado al instante",
@@ -274,20 +271,19 @@
       "footnote": "Podés cambiar todo esto después, en cualquier momento."
     },
     "workspaceStep": {
-      "intro1": "Elegí en qué workspace vas a guardar tus archivos.",
-      "intro2": "Podés usar uno existente, crear uno nuevo y elegir cuál es tu default.",
+      "intro1": "Un workspace es un espacio separado para tus archivos, por ejemplo Casa o Trabajo.",
+      "intro2": "Usá uno existente o creá uno nuevo, y elegí cuál es el principal.",
       "nameRequired": "Ingresá el nombre del workspace",
-      "nameInvalid": "Solo se permiten letras, números y espacios",
+      "nameInvalid": "Solo se permiten letras, números, espacios, guiones y puntos",
       "namePlaceholder": "Nombre del workspace...",
       "add": "Agregar",
-      "empty": "No tenés workspaces todavía. Te creamos uno por defecto.",
-      "default": "Default",
-      "alreadyDefaultTooltip": "Ya es tu workspace por defecto",
-      "setAsDefaultTooltip": "Establecer como default",
-      "markAsDefaultAriaLabel": "Marcar {{name}} como default",
+      "empty": "Si no agregás ninguno, te creamos uno por defecto.",
+      "default": "Principal",
+      "alreadyDefaultTooltip": "Ya es tu workspace principal",
+      "setAsDefaultTooltip": "Marcar como principal",
+      "markAsDefaultAriaLabel": "Marcar {{name}} como principal",
       "removeWorkspaceTooltip": "Eliminar workspace",
       "removeWorkspaceAriaLabel": "Eliminar {{name}}",
-      "footerHint": "Si no agregás ninguno, te creamos un workspace por defecto.",
       "next": "Siguiente"
     },
     "welcomeStep": {
@@ -296,7 +292,8 @@
       "intro3": "Keep es para documentos importantes (PDFs, contratos, notas y fotos de documentos), no videos.",
       "selectFiles": "Seleccionar archivos",
       "back": "Volver",
-      "finish": "Finalizar"
+      "finish": "Finalizar",
+      "error": "No pudimos terminar la configuración. Lo que cargaste sigue acá; probá de nuevo."
     }
   },
   "help": {
@@ -405,7 +402,7 @@
     },
     "search": {
       "title": "Buscar por nombre y contenido",
-      "description": "Buscá archivos y carpetas por nombre, y también dentro del contenido de tus notas de texto (.txt) y Markdown (.md), sin tener que navegar carpeta por carpeta."
+      "description": "Buscá archivos y carpetas por nombre, y también dentro de tus PDFs y notas (.txt y .md), sin navegar carpeta por carpeta."
     },
     "favorites": {
       "title": "Favoritos y Recientes",
@@ -424,8 +421,8 @@
       "description": "Lo que eliminás pasa por acá antes de borrarse para siempre — tenés hasta el día siguiente para restaurarlo."
     },
     "share": {
-      "title": "Compartir archivos",
-      "description": "Desde el menú contextual de un archivo (click derecho) podés compartirlo con otras apps de la suite, como Movimientos."
+      "title": "Compartir",
+      "description": "Desde el menú de cada archivo o carpeta podés compartir con otras personas. Las carpetas también se comparten con sistemas conectados, como Movements."
     },
     "help": {
       "title": "¿Necesitás más ayuda?",

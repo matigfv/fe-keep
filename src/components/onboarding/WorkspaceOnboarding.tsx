@@ -134,7 +134,7 @@ export default function WorkspaceOnboarding({ initialValues, onNext, onPrev }: P
                 {
                   validator: (_, value) => {
                     if (!value || !value.trim()) return Promise.resolve();
-                    if (!/^[A-Za-zÁÉÍÓÚáéíóúÑñ0-9\s]+$/.test(value)) {
+                    if (!/^[\p{L}\p{N}\s._-]+$/u.test(value)) {
                       return Promise.reject(
                         new Error(t("onboarding.workspaceStep.nameInvalid")),
                       );
@@ -201,14 +201,14 @@ export default function WorkspaceOnboarding({ initialValues, onNext, onPrev }: P
                     transition: "all 0.2s ease",
                   }}
                 >
-                  <Flex align="center" gap={10}>
+                  <Flex align="center" gap={10} wrap style={{ flex: 1, minWidth: 0 }}>
                     <AppstoreOutlined
                       style={{
                         color: isDefault ? token.colorPrimary : token.colorTextSecondary,
                         fontSize: 16,
                       }}
                     />
-                    <Text strong style={{ fontSize: 14 }}>
+                    <Text strong style={{ fontSize: 14, minWidth: 0, maxWidth: "calc(100% - 26px)", overflowWrap: "anywhere" }}>
                       {item.name}
                     </Text>
                     {isDefault && (
@@ -229,7 +229,7 @@ export default function WorkspaceOnboarding({ initialValues, onNext, onPrev }: P
                       </span>
                     )}
                   </Flex>
-                  <Flex gap={4}>
+                  <Flex gap={4} style={{ flex: "none" }}>
                     <Tooltip
                       title={
                         isDefault
@@ -276,10 +276,6 @@ export default function WorkspaceOnboarding({ initialValues, onNext, onPrev }: P
         )}
       </div>
 
-      <Text type="secondary" style={{ fontSize: 12, display: "block", textAlign: "center" }}>
-        {t("onboarding.workspaceStep.footerHint")}
-      </Text>
-
       <Row gutter={[16, 10]}>
         {onPrev && (
           <Col xs={12}>
@@ -289,7 +285,7 @@ export default function WorkspaceOnboarding({ initialValues, onNext, onPrev }: P
           </Col>
         )}
         <Col xs={onPrev ? 12 : 24}>
-          <Button color="geekblue" block onClick={handleSubmit} variant="filled">
+          <Button type="primary" block onClick={handleSubmit}>
             {t("onboarding.workspaceStep.next")}
           </Button>
         </Col>

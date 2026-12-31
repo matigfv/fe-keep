@@ -78,8 +78,7 @@ export default function WelcomeOnboarding({ onFinish, onPrev, isLoading }: Props
         <Col xs={12}>
           <Button
             block
-            color="geekblue"
-            variant="filled"
+            type="primary"
             loading={isLoading}
             onClick={handleFinish}
           >

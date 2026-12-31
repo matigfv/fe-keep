@@ -1,6 +1,6 @@
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { onBoardingGuard } from "../auth/onBoardingGuard";
-import { Card, Col, Row, Steps, Typography } from "antd";
+import { Alert, Card, Col, Row, Steps, Typography } from "antd";
 import { authClient } from "../auth/authClient";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -57,19 +57,16 @@ function RouteComponent() {
   const steps = [
     {
       title: t("onboarding.steps.introTitle"),
-      description: t("onboarding.steps.introDescription"),
       content: <IntroOnboarding onNext={() => handleNext({})} />,
     },
     {
       title: t("onboarding.steps.workspaceTitle"),
-      description: t("onboarding.steps.workspaceDescription"),
       content: (
         <WorkspaceOnboarding initialValues={formData} onNext={handleNext} onPrev={handlePrev} />
       ),
     },
     {
       title: t("onboarding.steps.welcomeStepTitle"),
-      description: t("onboarding.steps.welcomeStepDescription"),
       content: (
         <WelcomeOnboarding
           initialValues={formData}
@@ -104,27 +101,39 @@ function RouteComponent() {
               <Title level={2} style={{ margin: 0 }}>
                 {t("onboarding.welcomeTitle")}
               </Title>
-              <Text type="secondary">
-                {t("onboarding.welcomeIntro", {
-                  username: authClient.tokenParsed?.preferred_username,
-                })}
-              </Text>
+              <Text type="secondary">{t("onboarding.welcomeIntro")}</Text>
             </div>
           )}
 
           <Steps
             current={currentStep}
-            items={steps.map((s) => ({ title: s.title, description: s.description }))}
+            items={steps.map((s) => ({ title: s.title }))}
+            responsive={false}
+            titlePlacement="vertical"
             style={{ marginBottom: 40 }}
             size="small"
           />
 
-          <div
-            key={currentStep}
-            className={direction === "forward" ? "step-enter-right" : "step-enter-left"}
-          >
-            {steps[currentStep].content}
-          </div>
+          {steps.map((step, index) => (
+            <div
+              key={index}
+              hidden={index !== currentStep}
+              className={
+                index !== currentStep ? undefined : direction === "forward" ? "step-enter-right" : "step-enter-left"
+              }
+            >
+              {step.content}
+            </div>
+          ))}
+
+          {finishMutation.isError && (
+            <Alert
+              type="error"
+              showIcon
+              title={t("onboarding.welcomeStep.error")}
+              style={{ marginTop: 16 }}
+            />
+          )}
         </Card>
       </Col>
     </Row>

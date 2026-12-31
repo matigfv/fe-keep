@@ -248,14 +248,11 @@
   },
   "onboarding": {
     "welcomeTitle": "Welcome",
-    "welcomeIntro": "Welcome to Keep, {{username}}. Before you start, we need you to complete the initial setup process. This will help us personalize your experience and make sure everything is ready for you.",
+    "welcomeIntro": "Almost there: let's get your space ready.",
     "steps": {
-      "introTitle": "Welcome",
-      "introDescription": "Why this app",
+      "introTitle": "Start",
       "workspaceTitle": "Workspace",
-      "workspaceDescription": "Choose where to store your files",
-      "welcomeStepTitle": "Welcome",
-      "welcomeStepDescription": "Organize your files"
+      "welcomeStepTitle": "Files"
     },
     "intro": {
       "headline": "Your files, in order — and accessible from the whole suite",
@@ -263,7 +260,7 @@
       "value1Title": "Real organization",
       "value1Description": "Folders, favorites, and recents — not a junk drawer.",
       "value2Title": "Search that actually finds things",
-      "value2Description": "By name and by content, not just the file title.",
+      "value2Description": "By name, and also inside your PDFs and notes.",
       "value3Title": "Trash with a safety net",
       "value3Description": "One day to recover anything you deleted by mistake.",
       "value4Title": "Synced instantly",
@@ -274,20 +271,19 @@
       "footnote": "You can change all of this later, anytime."
     },
     "workspaceStep": {
-      "intro1": "Choose which workspace you'll use to store your files.",
-      "intro2": "You can use an existing one, create a new one, and choose which one is your default.",
+      "intro1": "A workspace is a separate space for your files, such as Home or Work.",
+      "intro2": "Use an existing one or create a new one, and choose which is your default.",
       "nameRequired": "Enter the workspace name",
-      "nameInvalid": "Only letters, numbers and spaces are allowed",
+      "nameInvalid": "Only letters, numbers, spaces, hyphens and dots are allowed",
       "namePlaceholder": "Workspace name...",
       "add": "Add",
-      "empty": "You don't have any workspaces yet. We'll create a default one for you.",
+      "empty": "If you don't add any, we'll create a default one for you.",
       "default": "Default",
       "alreadyDefaultTooltip": "This is already your default workspace",
       "setAsDefaultTooltip": "Set as default",
       "markAsDefaultAriaLabel": "Mark {{name}} as default",
       "removeWorkspaceTooltip": "Remove workspace",
       "removeWorkspaceAriaLabel": "Remove {{name}}",
-      "footerHint": "If you don't add any, we'll create a default workspace for you.",
       "next": "Next"
     },
     "welcomeStep": {
@@ -296,7 +292,8 @@
       "intro3": "Keep is for important documents (PDFs, contracts, notes and photos of documents), not videos.",
       "selectFiles": "Select files",
       "back": "Back",
-      "finish": "Finish"
+      "finish": "Finish",
+      "error": "We could not finish the setup. Your entries are still here; try again."
     }
   },
   "help": {
@@ -405,7 +402,7 @@
     },
     "search": {
       "title": "Search by name and content",
-      "description": "Search files and folders by name, and also inside the content of your plain-text (.txt) and Markdown (.md) notes, without navigating folder by folder."
+      "description": "Search files and folders by name, and also inside your PDFs and notes (.txt and .md), without going folder by folder."
     },
     "favorites": {
       "title": "Favorites and Recent",
@@ -424,8 +421,8 @@
       "description": "Anything you delete goes here before it's gone for good — you have until the next day to restore it."
     },
     "share": {
-      "title": "Sharing files",
-      "description": "From a file's context menu (right-click) you can share it with other apps in the suite, like Movements."
+      "title": "Sharing",
+      "description": "From the menu of any file or folder you can share it with other people. Folders can also be shared with connected systems, like Movements."
     },
     "help": {
       "title": "Need more help?",

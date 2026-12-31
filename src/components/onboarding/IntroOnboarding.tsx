@@ -108,8 +108,7 @@ export default function IntroOnboarding({ onNext }: Props) {
         <Button
           block
           size="large"
-          color="geekblue"
-          variant="filled"
+          type="primary"
           onClick={onNext}
         >
           {t("onboarding.intro.ctaButton")}
