@@ -9,6 +9,7 @@ import { getFileTypeIcon } from "../../utils/getFileTypeIcon";
 import { useDownloadFile } from "../../hooks/useDownloadFile";
 import { FileSystemNodeType, type FileSystemNode } from "../../models/FileSystemNode";
 import FilePreviewModal from "./FilePreviewModal";
+import KeyboardTarget from "./KeyboardTarget";
 
 const { Text } = Typography;
 
@@ -83,9 +84,11 @@ export default function SharedNodeRow({ node, onOpenFolder }: SharedNodeRowProps
           >
             {isFolder ? icon : icon}
           </div>
-          <Text style={{ flex: 1, minWidth: 0 }} ellipsis={{ tooltip: node.name }}>
-            {node.name}
-          </Text>
+          <KeyboardTarget style={{ flex: 1, minWidth: 0 }}>
+            <Text style={{ display: "block" }} ellipsis={{ tooltip: node.name }}>
+              {node.name}
+            </Text>
+          </KeyboardTarget>
           {!isNarrow && (
             <>
             <Text type="secondary" style={{ width: 90, textAlign: "right", flexShrink: 0 }}>

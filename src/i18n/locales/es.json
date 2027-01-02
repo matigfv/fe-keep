@@ -185,7 +185,8 @@
       "expiresOn": "Vence el {{date}}",
       "expired": "Venció el {{date}}",
       "save": "Guardar"
-    }
+    },
+    "selectItem": "Seleccionar {{name}}"
   },
   "common": {
     "loading": "Cargando...",

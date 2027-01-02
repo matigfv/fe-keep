@@ -54,7 +54,7 @@ function ActivityRow({ activity }: { activity: FileActivity }) {
                 {activity.detail}
               </Text>
             )}
-            <Text type="secondary" style={{ fontSize: 11 }}>
+            <Text type="secondary" style={{ fontSize: 12 }}>
               {formattedDate}
             </Text>
           </>

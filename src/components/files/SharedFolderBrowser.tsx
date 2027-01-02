@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Breadcrumb, Empty, Flex, Spin, Typography } from "antd";
+import { Breadcrumb, Empty, Flex, Typography, Skeleton } from "antd";
 import { Link } from "@tanstack/react-router";
 import LeftOutlined from "@ant-design/icons/LeftOutlined";
 import { useTranslation } from "react-i18next";
@@ -35,9 +35,9 @@ export default function SharedFolderBrowser({ nodeId }: SharedFolderBrowserProps
 
   if (isLoading) {
     return (
-      <Flex align="center" justify="center" style={{ minHeight: "50vh" }}>
-        <Spin />
-      </Flex>
+      <div style={{ minHeight: "50vh", padding: "8px 12px" }}>
+        <Skeleton active title={false} paragraph={{ rows: 6 }} />
+      </div>
     );
   }
 

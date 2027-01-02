@@ -64,7 +64,7 @@ export function SettingCurrentWorkspace() {
                 background: token.colorFillSecondary,
                 borderRadius: 12,
                 color: token.colorTextSecondary,
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: 600,
                 padding: "2px 8px",
               }}

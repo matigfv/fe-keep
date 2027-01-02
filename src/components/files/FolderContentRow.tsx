@@ -15,6 +15,7 @@ import FilePreviewModal from "./FilePreviewModal";
 import FolderCustomizeModal from "./FolderCustomizeModal";
 import RenameNodeModal from "./RenameNodeModal";
 import ShareWithPersonModal from "./ShareWithPersonModal";
+import KeyboardTarget from "./KeyboardTarget";
 
 const { Text } = Typography;
 
@@ -95,6 +96,8 @@ export default function FolderContentRow({
           >
             <div onClick={(e) => e.stopPropagation()}>
               <Checkbox
+                className="reveal"
+                aria-label={t("files.selectItem", { name: node.name })}
                 checked={selected}
                 style={{ opacity: selected || selectionActive || hovering || isTouchDevice ? 1 : 0 }}
                 onChange={() => onToggleSelect(node.id)}
@@ -112,13 +115,15 @@ export default function FolderContentRow({
               {isFolder ? folderIcon : fileTypeIcon}
             </div>
             <Tooltip title={t(isFavorite ? "files.removeFromFavorites" : "files.addToFavorites")}>
-              <span
-                role="button"
+              <button
+                type="button"
+                className="bare-button reveal"
                 aria-label={t(isFavorite ? "files.removeFromFavorites" : "files.addToFavorites")}
                 onClick={handleToggleFavorite}
                 style={{
                   cursor: "pointer",
                   fontSize: 15,
+                  padding: 5,
                   color: isFavorite ? token.colorWarning : token.colorTextTertiary,
                   opacity: isFavorite || hovering || isTouchDevice ? 1 : 0,
                   transition: "opacity 0.15s ease",
@@ -127,11 +132,13 @@ export default function FolderContentRow({
                 }}
               >
                 {isFavorite ? <StarFilled /> : <StarOutlined />}
-              </span>
+              </button>
             </Tooltip>
-            <Text style={{ flex: 1, minWidth: 0 }} ellipsis={{ tooltip: node.name }}>
-              {node.name}
-            </Text>
+            <KeyboardTarget style={{ flex: 1, minWidth: 0 }}>
+              <Text style={{ display: "block" }} ellipsis={{ tooltip: node.name }}>
+                {node.name}
+              </Text>
+            </KeyboardTarget>
             <ExpiryTag expiresOn={node.metadata.expiresOn} />
             {node.metadata.sharedWithUserCount > 0 && (
               <Tooltip title={t("files.shareWithPerson.sharedWithCountTooltip", { count: node.metadata.sharedWithUserCount })}>

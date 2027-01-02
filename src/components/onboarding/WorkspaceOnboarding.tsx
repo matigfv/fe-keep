@@ -228,7 +228,7 @@ export default function WorkspaceOnboarding({ initialValues, onNext, onPrev }: P
                           background: `linear-gradient(90deg, ${token.colorPrimary}, ${token.colorPrimaryHover})`,
                           borderRadius: 20,
                           color: "#fff",
-                          fontSize: 10,
+                          fontSize: 12,
                           fontWeight: 700,
                           letterSpacing: "0.5px",
                           padding: "2px 9px",

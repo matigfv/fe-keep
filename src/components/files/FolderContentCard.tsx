@@ -16,6 +16,7 @@ import FilePreviewModal from "./FilePreviewModal";
 import FolderCustomizeModal from "./FolderCustomizeModal";
 import RenameNodeModal from "./RenameNodeModal";
 import ShareWithPersonModal from "./ShareWithPersonModal";
+import KeyboardTarget from "./KeyboardTarget";
 
 interface FolderContentCardProps {
   node: FileSystemNode;
@@ -71,6 +72,7 @@ export default function FolderContentCard({
       >
         {(!isTouchDevice || selected || selectionActive) && (
         <div
+          className="reveal"
           style={{
             position: "absolute",
             top: 8,
@@ -86,7 +88,10 @@ export default function FolderContentCard({
             onToggleSelect(node.id);
           }}
         >
-          <Checkbox checked={selected} />
+          <Checkbox
+            aria-label={t("files.selectItem", { name: node.name })}
+            checked={selected}
+          />
         </div>
         )}
         <div
@@ -121,8 +126,9 @@ export default function FolderContentCard({
           )}
           {(!isTouchDevice || isFavorite) && (
           <Tooltip title={t(isFavorite ? "files.removeFromFavorites" : "files.addToFavorites")}>
-            <span
-              role="button"
+            <button
+              type="button"
+              className="bare-button reveal"
               aria-label={t(isFavorite ? "files.removeFromFavorites" : "files.addToFavorites")}
               onClick={handleToggleFavorite}
               style={{
@@ -134,11 +140,11 @@ export default function FolderContentCard({
                 background: token.colorBgContainer,
                 borderRadius: token.borderRadiusSM,
                 lineHeight: 0,
-                padding: 2,
+                padding: 3,
               }}
             >
               {isFavorite ? <StarFilled /> : <StarOutlined />}
-            </span>
+            </button>
           </Tooltip>
           )}
           {isTouchDevice && <ItemActionsButton menu={{ items: menuItems, onClick: handleMenuClick }} />}
@@ -200,7 +206,9 @@ export default function FolderContentCard({
               ellipsis={{ rows: 2, tooltip: node.name }}
               style={{ marginBottom: 4, minHeight: "3em", lineHeight: 1.5, wordBreak: "break-word" }}
             >
-              {node.name}
+              <KeyboardTarget>
+                {node.name}
+              </KeyboardTarget>
             </Typography.Paragraph>
             <Typography.Text type="secondary" style={{ display: "block", fontSize: 12 }}>
               {isFolder

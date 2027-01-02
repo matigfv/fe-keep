@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
-import { App as AntdApp, Button, Empty, Flex, Popconfirm, Spin, Typography, theme } from "antd";
+import { App as AntdApp, Button, Empty, Flex, Popconfirm, Typography, theme, Skeleton } from "antd";
 import CloseOutlined from "@ant-design/icons/CloseOutlined";
 import RollbackOutlined from "@ant-design/icons/RollbackOutlined";
 import DeleteOutlined from "@ant-design/icons/DeleteOutlined";
 import { useTranslation } from "react-i18next";
 import type { FileSystemNode } from "../../models/FileSystemNode";
 import { useRestoreNode, usePurgeNode } from "../../hooks/useTrash";
-import { describeBulkFailures } from "../../utils/describeBulkFailures";
+import { describeBulkFailures, failedIds } from "../../utils/describeBulkFailures";
 import LoadError from "../LoadError";
 import TrashContentRow from "./TrashContentRow";
 
@@ -52,7 +52,7 @@ export default function TrashContentsPanel({ nodes, title, isLoading, onRetry }:
     } else {
       message.success(t("files.itemsRestoredSuccess"));
     }
-    clearSelection();
+    setSelectedIds(failedIds(selectedNodes, results));
   };
 
   const purgeNodes = async (targets: FileSystemNode[]) => {
@@ -66,11 +66,11 @@ export default function TrashContentsPanel({ nodes, title, isLoading, onRetry }:
     } else {
       message.success(t("files.itemsPurgedSuccess"));
     }
+    return failedIds(targets, results);
   };
 
   const handleBulkPurge = async () => {
-    await purgeNodes(selectedNodes);
-    clearSelection();
+    setSelectedIds(await purgeNodes(selectedNodes));
   };
 
   const handleEmptyTrash = () => purgeNodes(rows);
@@ -133,9 +133,9 @@ export default function TrashContentsPanel({ nodes, title, isLoading, onRetry }:
       )}
       <div style={{ flex: 1, minHeight: "60vh", marginTop: 16 }}>
         {isLoading ? (
-          <Flex align="center" justify="center" style={{ minHeight: "50vh" }}>
-            <Spin />
-          </Flex>
+          <div style={{ minHeight: "50vh", padding: "8px 12px" }}>
+            <Skeleton active title={false} paragraph={{ rows: 6 }} />
+          </div>
         ) : onRetry ? (
           <LoadError onRetry={onRetry} />
         ) : rows.length === 0 ? (

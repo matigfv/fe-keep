@@ -109,7 +109,7 @@ function ThemedApp() {
     () => ({
       algorithm: isDark ? theme.darkAlgorithm : theme.defaultAlgorithm,
       token: {
-        fontFamily: "Inter",
+        fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
         borderRadius: 10,
         ...(isTouchDevice && { controlHeight: 44 }),
         colorTextDescription: isDark ? "rgba(255, 255, 255, 0.65)" : "rgba(0, 0, 0, 0.65)",

@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Empty, Flex, Spin, Typography } from "antd";
+import { Empty, Flex, Skeleton, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 import LoadError from "../components/LoadError";
 import SharedNodeRow from "../components/files/SharedNodeRow";
@@ -32,9 +32,9 @@ function RouteComponent() {
         {t("files.sharedWithMe.title")}
       </Title>
       {isLoading ? (
-        <Flex align="center" justify="center" style={{ minHeight: "50vh" }}>
-          <Spin />
-        </Flex>
+        <div style={{ minHeight: "50vh", padding: "8px 12px" }}>
+          <Skeleton active title={false} paragraph={{ rows: 6 }} />
+        </div>
       ) : isLoadingError ? (
         <LoadError onRetry={() => void refetch()} />
       ) : nodes.length === 0 ? (

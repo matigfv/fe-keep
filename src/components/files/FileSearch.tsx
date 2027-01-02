@@ -95,7 +95,7 @@ export default function FileSearch({ style, onNavigate }: FileSearchProps) {
                 <Flex vertical style={{ minWidth: 0, flex: 1 }}>
                   <Text ellipsis>{result.name}</Text>
                   {breadcrumb && (
-                    <Text type="secondary" ellipsis style={{ fontSize: 11 }}>
+                    <Text type="secondary" ellipsis style={{ fontSize: 12 }}>
                       {breadcrumb}
                     </Text>
                   )}

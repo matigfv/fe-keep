@@ -107,7 +107,7 @@ function ProfileTile({ icon, label, onClick }: Omit<ProfileMenuItemProps, "dange
       }}
     >
       <span style={{ fontSize: 20, display: "flex" }}>{icon}</span>
-      <Text style={{ fontSize: 11 }}>{label}</Text>
+      <Text style={{ fontSize: 12 }}>{label}</Text>
     </button>
   );
 }
@@ -190,7 +190,7 @@ export default function NavHeader() {
       <Divider style={{ margin: 0 }} />
       <div style={{ padding: "12px 16px" }}>
         <Flex justify="space-between" align="center">
-          <Text type="secondary" style={{ fontSize: 11 }}>
+          <Text type="secondary" style={{ fontSize: 12 }}>
             {t("nav.language")}
           </Text>
           <LanguageSwitcher />
@@ -198,7 +198,7 @@ export default function NavHeader() {
       </div>
       <Divider style={{ margin: 0 }} />
       <div style={{ padding: "12px 16px" }}>
-        <Text type="secondary" style={{ fontSize: 11 }}>
+        <Text type="secondary" style={{ fontSize: 12 }}>
           {t("nav.apps")}
         </Text>
         <div style={{ marginTop: 8 }}>

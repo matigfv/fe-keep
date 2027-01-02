@@ -59,6 +59,8 @@ export default function TrashContentRow({ node, selected, selectionActive, onTog
       }}
     >
       <Checkbox
+        className="reveal"
+        aria-label={t("files.selectItem", { name: node.name })}
         checked={selected}
         style={{ opacity: selected || selectionActive || hovering || isTouchDevice ? 1 : 0 }}
         onChange={() => onToggleSelect(node.id)}

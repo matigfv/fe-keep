@@ -185,7 +185,8 @@
       "expiresOn": "Expires on {{date}}",
       "expired": "Expired on {{date}}",
       "save": "Save"
-    }
+    },
+    "selectItem": "Select {{name}}"
   },
   "common": {
     "loading": "Loading...",

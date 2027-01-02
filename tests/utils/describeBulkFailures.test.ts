@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { describeBulkFailures } from "../../src/utils/describeBulkFailures";
+import { describeBulkFailures, failedIds } from "../../src/utils/describeBulkFailures";
 import { FileSystemNodeType, type FileSystemNode } from "../../src/models/FileSystemNode";
 
 function nodeAt(id: string, name: string): FileSystemNode {
@@ -47,5 +47,16 @@ describe("describeBulkFailures", () => {
     ];
 
     expect(describeBulkFailures(nodes, results)).toBe("a.txt, b.txt");
+  });
+});
+
+describe("failedIds", () => {
+  it("keeps only the items that failed, so they stay selected for a retry", () => {
+    const nodes = [{ id: "1" }, { id: "2" }] as unknown as Parameters<typeof failedIds>[0];
+    const results: PromiseSettledResult<unknown>[] = [
+      { status: "fulfilled", value: null },
+      { status: "rejected", reason: "boom" },
+    ];
+    expect(failedIds(nodes, results)).toEqual(new Set(["2"]));
   });
 });

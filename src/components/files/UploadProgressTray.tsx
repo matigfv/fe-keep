@@ -54,7 +54,7 @@ export default function UploadProgressTray() {
                 status={item.status === "error" ? "exception" : item.status === "done" ? "success" : "active"}
               />
               {item.status === "error" && item.errorMessage && (
-                <Text style={{ fontSize: 11.5, color: token.colorError }}>{item.errorMessage}</Text>
+                <Text style={{ fontSize: 12, color: token.colorError }}>{item.errorMessage}</Text>
               )}
             </div>
           ))}

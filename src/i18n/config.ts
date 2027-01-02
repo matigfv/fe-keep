@@ -22,4 +22,10 @@ i18n
     },
   });
 
+const setDocumentLanguage = (language: string) => {
+  document.documentElement.lang = language;
+};
+i18n.on("languageChanged", setDocumentLanguage);
+setDocumentLanguage(i18n.resolvedLanguage ?? "es");
+
 export default i18n;

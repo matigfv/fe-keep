@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { App as AntdApp, Breadcrumb, Button, Dropdown, Empty, Flex, Grid, Segmented, Spin, Typography, theme, type MenuProps, FloatButton } from "antd";
+import { App as AntdApp, Breadcrumb, Button, Dropdown, Empty, Flex, Grid, Segmented, Typography, theme, type MenuProps, FloatButton, Skeleton } from "antd";
 import MenuOutlined from "@ant-design/icons/MenuOutlined";
 import ArrowLeftOutlined from "@ant-design/icons/ArrowLeftOutlined";
 import UploadOutlined from "@ant-design/icons/UploadOutlined";
@@ -24,7 +24,7 @@ import { useDownloadFile } from "../../hooks/useDownloadFile";
 import { useMoveNode } from "../../hooks/useMoveNode";
 import { useUploadQueue } from "../../uploads/UploadQueueContext";
 import { useTourRefs } from "../../tour/TourRefsContext";
-import { describeBulkFailures } from "../../utils/describeBulkFailures";
+import { describeBulkFailures, failedIds } from "../../utils/describeBulkFailures";
 import { FileSystemNodeType, type FileSystemNode } from "../../models/FileSystemNode";
 import HomeSections from "./HomeSections";
 import FolderContentCard from "./FolderContentCard";
@@ -168,7 +168,7 @@ export default function FolderContentsPanel({
         } else {
           message.success(t("files.itemsDeletedSuccess"));
         }
-        clearSelection();
+        setSelectedIds(failedIds(selectedNodes, results));
       },
     });
   };
@@ -187,7 +187,7 @@ export default function FolderContentsPanel({
       message.success(t("files.itemsMovedSuccess"));
     }
     setMovingSelection(false);
-    clearSelection();
+    setSelectedIds(failedIds(selectedNodes, results));
   };
 
   const handleFilesSelected = async (fileList: FileList | null) => {
@@ -335,9 +335,9 @@ export default function FolderContentsPanel({
       >
         <div style={{ flex: 1, minHeight: "60vh", paddingBottom: isMobile ? 88 : 0 }}>
           {(isSmartView ? isLoading : isTreeLoading) ? (
-            <Flex align="center" justify="center" style={{ minHeight: "50vh" }}>
-              <Spin />
-            </Flex>
+            <div style={{ minHeight: "50vh", padding: "8px 12px" }}>
+              <Skeleton active title={false} paragraph={{ rows: 6 }} />
+            </div>
           ) : retryLoad ? (
             <LoadError onRetry={retryLoad} />
           ) : rows.length === 0 ? (
